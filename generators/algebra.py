@@ -4,38 +4,72 @@ from models import Uppgift
 from utils import formatera_polynom, formatera_kr
 
 
+def _tecken(n):
+    return f"+ {n}" if n > 0 else f"- {-n}"
+
+
+def _tecken_valfri(n):
+    return f" + {n}" if n > 0 else (f" - {-n}" if n < 0 else "")
+
+
 def skapa_ekv_uppgift(niva):
     def formatera_sida(k, m):
         return formatera_polynom([(k, 'x'), (m, '')])
 
     while True:
         x = random.randint(-10, 10)
+        ekv = ""
+        forklaring = ""
+
         if niva == 1:
             typ = random.choice(['tvosteg', 'division', 'bada_sidor', 'enkel_parentes'])
+
             if typ == 'tvosteg':
                 a = random.choice([-5, -4, -3, -2, -1, 2, 3, 4, 5])
                 b = random.randint(-15, 15)
-                ekv = f"{formatera_sida(a, b)} = {a * x + b}"
+                hl = a * x + b
+                ekv = f"{formatera_sida(a, b)} = {hl}"
+                forklaring = (
+                    f"Flytta konstanttermen till högerledet så får du {a}x = {a * x}. "
+                    f"Dividera sedan båda sidor med {a}, vilket ger x = {x}."
+                )
+
             elif typ == 'division':
                 a = random.choice([2, 3, 4, 5])
                 x = random.randint(-6, 6) * a
                 b = random.randint(-10, 10)
-                b_str = f" + {b}" if b > 0 else (f" - {-b}" if b < 0 else "")
-                ekv = f"\\frac{{x}}{{{a}}}{b_str} = {int(round(x / a)) + b}"
+                kvot = x // a
+                ekv = f"\\frac{{x}}{{{a}}}{_tecken_valfri(b)} = {kvot + b}"
+                forklaring = (
+                    f"Börja med att få x/{a} ensamt i vänsterledet: x/{a} = {kvot}. "
+                    f"Multiplicera sedan båda sidor med {a}, vilket ger x = {x}."
+                )
+
             elif typ == 'bada_sidor':
                 a = random.choice([-5, -4, -3, -2, 2, 3, 4, 5])
                 c_coeff = random.choice([-5, -4, -3, -2, 2, 3, 4, 5])
                 if a == c_coeff:
                     continue
                 b = random.randint(-20, 20)
-                ekv = f"{formatera_sida(a, b)} = {formatera_sida(c_coeff, a * x + b - c_coeff * x)}"
+                d = a * x + b - c_coeff * x
+                ekv = f"{formatera_sida(a, b)} = {formatera_sida(c_coeff, d)}"
+                forklaring = (
+                    f"Samla x-termerna på ena sidan och konstanttermerna på den andra: "
+                    f"{a - c_coeff}x = {(a - c_coeff) * x}. Dividera med {a - c_coeff} så får du x = {x}."
+                )
+
             elif typ == 'enkel_parentes':
                 a = random.choice([-5, -4, -3, -2, 2, 3, 4, 5])
                 b = random.choice([-5, -4, -3, -2, 1, 2, 3, 4, 5])
-                b_str = f"+ {b}" if b > 0 else f"- {-b}"
-                ekv = f"{a}(x {b_str}) = {a * (x + b)}"
+                ekv = f"{a}(x {_tecken(b)}) = {a * (x + b)}"
+                forklaring = (
+                    f"Dividera båda sidor med {a} (eller multiplicera in {a} i parentesen först). "
+                    f"Då får du x {_tecken(b)} = {x + b}, vilket ger x = {x}."
+                )
+
         else:
             typ = random.choice(['nuvarande', 'parenteser_bada', 'gemensam_namnare', 'x_i_namnare', 'gomda_forstagrads'])
+
             if typ == 'nuvarande':
                 A = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
                 C = random.choice([2, 3, 4, 5])
@@ -48,10 +82,14 @@ def skapa_ekv_uppgift(niva):
                 op = random.choice(['+', '-'])
                 D = val_VL - E * (x + F) if op == '+' else val_VL + E * (x + F)
                 A_str = "x" if A == 1 else ("-x" if A == -1 else f"{A}x")
-                B_str = f" + {B}" if B > 0 else (f" - {-B}" if B < 0 else "")
                 E_str = "" if E == 1 else str(E)
-                F_str = f"+ {F}" if F > 0 else f"- {-F}"
-                ekv = f"\\frac{{{A_str}{B_str}}}{{{C}}} = {D} {op} {E_str}(x {F_str})"
+                ekv = f"\\frac{{{A_str}{_tecken_valfri(B)}}}{{{C}}} = {D} {op} {E_str}(x {_tecken(F)})"
+                forklaring = (
+                    f"Multiplicera först in i parentesen i högerledet och förenkla. "
+                    f"Multiplicera sedan hela ekvationen med {C} för att bli av med nämnaren, "
+                    f"samla x-termerna och lös ut x = {x}."
+                )
+
             elif typ == 'parenteser_bada':
                 A = random.choice([2, 3, 4, 5])
                 D = random.choice([2, 3, 4, 5])
@@ -60,10 +98,12 @@ def skapa_ekv_uppgift(niva):
                 B = random.choice([-5, -4, -3, -2, 1, 2, 3, 4, 5])
                 E = random.choice([-5, -4, -3, -2, 1, 2, 3, 4, 5])
                 C = D * x + D * E - A * x - A * B
-                B_str = f"+ {B}" if B > 0 else f"- {-B}"
-                E_str = f"+ {E}" if E > 0 else f"- {-E}"
-                C_str = f" + {C}" if C > 0 else (f" - {-C}" if C < 0 else "")
-                ekv = f"{A}(x {B_str}){C_str} = {D}(x {E_str})"
+                ekv = f"{A}(x {_tecken(B)}){_tecken_valfri(C)} = {D}(x {_tecken(E)})"
+                forklaring = (
+                    f"Multiplicera in i båda parenteserna, förenkla vänsterledet och samla sedan "
+                    f"x-termerna på ena sidan. Det ger x = {x}."
+                )
+
             elif typ == 'gemensam_namnare':
                 B = random.choice([2, 3, 4])
                 D = random.choice([2, 3, 4])
@@ -72,20 +112,29 @@ def skapa_ekv_uppgift(niva):
                 A = random.randint(-5, 5)
                 x = random.randint(-3, 3) * B - A
                 C = random.randint(-5, 5)
-                E = (x + A) / B + (x + C) / D
-                if not E.is_integer():
+                if (x + C) % D != 0:
                     continue
-                A_str = f"+ {A}" if A > 0 else (f"- {-A}" if A < 0 else "")
-                C_str = f"+ {C}" if C > 0 else (f"- {-C}" if C < 0 else "")
-                ekv = f"\\frac{{x {A_str}}}{{{B}}} + \\frac{{x {C_str}}}{{{D}}} = {int(round(E))}"
+                E = (x + A) // B + (x + C) // D
+                ekv = f"\\frac{{x{_tecken_valfri(A)}}}{{{B}}} + \\frac{{x{_tecken_valfri(C)}}}{{{D}}} = {E}"
+                mgn = math.lcm(B, D)
+                forklaring = (
+                    f"Multiplicera alla termer med den gemensamma nämnaren {mgn} för att bli av med bråken. "
+                    f"Förenkla och lös sedan ut x = {x}."
+                )
+
             elif typ == 'x_i_namnare':
                 B = random.choice([-5, -4, -3, -2, 1, 2, 3, 4, 5])
                 x = random.randint(-10, 10)
                 if x + B == 0:
                     continue
                 C = random.choice([-4, -3, -2, -1, 2, 3, 4])
-                B_str = f"+ {B}" if B > 0 else f"- {-B}"
-                ekv = f"\\frac{{{C * (x + B)}}}{{x {B_str}}} = {C}"
+                taljare = C * (x + B)
+                ekv = f"\\frac{{{taljare}}}{{x {_tecken(B)}}} = {C}"
+                forklaring = (
+                    f"Multiplicera båda sidor med nämnaren (x {_tecken(B)}): "
+                    f"{taljare} = {C}(x {_tecken(B)}). Dividera med {C} och lös ut x = {x}."
+                )
+
             elif typ == 'gomda_forstagrads':
                 A = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
                 B = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
@@ -93,11 +142,12 @@ def skapa_ekv_uppgift(niva):
                 if A + B == C:
                     continue
                 D = (A + B - C) * x + A * B
-                A_str = f"+ {A}" if A > 0 else f"- {-A}"
-                B_str = f"+ {B}" if B > 0 else f"- {-B}"
-                C_str = "+ x" if C == 1 else ("- x" if C == -1 else (f"+ {C}x" if C > 0 else f"- {-C}x"))
-                D_str = f"+ {D}" if D > 0 else (f"- {-D}" if D < 0 else "")
-                ekv = f"(x {A_str})(x {B_str}) = x^2 {C_str} {D_str}".strip()
+                C_str = "+ x" if C == 1 else ("- x" if C == -1 else _tecken(C) + "x")
+                ekv = f"(x {_tecken(A)})(x {_tecken(B)}) = x^2 {C_str}{_tecken_valfri(D)}".strip()
+                forklaring = (
+                    f"Multiplicera ihop parenteserna i vänsterledet. x²-termerna tar ut varandra på båda sidor, "
+                    f"och kvar blir en vanlig förstagradsekvation som ger x = {x}."
+                )
 
         return Uppgift(
             info_text="Lös ekvationen:",
@@ -107,6 +157,7 @@ def skapa_ekv_uppgift(niva):
             input_typ="text",
             svarstyp="int",
             undertext="Lös gärna på papper och skriv in ditt svar.",
+            losningsforslag=forklaring,
         )
 
 
@@ -117,6 +168,7 @@ def skapa_alg_uttryck_uppgift(niva):
     while True:
         svar_ratt = d1 = d2 = d3 = None
         alg_uttryck_str = ""
+        forklaring = ""
         typ = ""
 
         if niva == 1:
@@ -141,9 +193,11 @@ def skapa_alg_uttryck_uppgift(niva):
                 if fraga_vatten:
                     fraga = "Hur många deciliter (dl) vatten ska du blanda med?"
                     svar = vatten
+                    forklaring = f"1 del motsvarar {saft} / {A} = {k} dl. Eftersom vattnet är {B} delar behövs {B} · {k} = {vatten} dl vatten."
                 else:
                     fraga = "Hur många deciliter (dl) färdigblandad saft får du totalt?"
                     svar = total
+                    forklaring = f"1 del motsvarar {saft} / {A} = {k} dl. Totalt finns {A} + {B} = {A + B} delar, vilket ger {A + B} · {k} = {total} dl."
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
@@ -153,6 +207,7 @@ def skapa_alg_uttryck_uppgift(niva):
                     svarstyp="int",
                     suffix="dl",
                     undertext="Svara med ett heltal.",
+                    losningsforslag=forklaring,
                 )
 
             elif typ == 'forhallande_forenkla':
@@ -167,6 +222,7 @@ def skapa_alg_uttryck_uppgift(niva):
                 else:
                     info = f"I en fruktskål ligger {killar} äpplen och {tjejer} päron."
                     fraga = "Vilket är förhållandet mellan antalet äpplen och päron?"
+                forklaring = f"Dividera båda talen i {killar}:{tjejer} med den största gemensamma delaren {k}. Det ger {A}:{B}."
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
@@ -175,36 +231,60 @@ def skapa_alg_uttryck_uppgift(niva):
                     input_typ="text",
                     svarstyp="ratio",
                     undertext="Svara på enklaste form med ett kolon (t.ex. 2:3).",
+                    losningsforslag=forklaring,
                 )
 
             elif typ == 'minus_parentes':
                 c = random.choice([2, 3, 4])
                 B = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
-                alg_uttryck_str = f"x - ({c}x {f'+ {B}' if B > 0 else f'- {-B}'})"
+                alg_uttryck_str = f"x - ({c}x {_tecken(B)})"
                 svar_ratt = formatera_svar(0, 1 - c, -B)
-                # Variera båda delarna så att rätt x-term eller konstantterm inte sticker ut i par
                 d1 = formatera_svar(0, 1 - c, B)
                 d2 = formatera_svar(0, 1 + c, B)
                 d3 = formatera_svar(0, -c, -B)
+                forklaring = (
+                    f"Minustecknet framför parentesen byter tecken på alla termer inuti: "
+                    f"x - {c}x {_tecken(-B)} = {svar_ratt}."
+                )
 
             elif typ == 'konstant_parentes':
                 a, c = random.randint(2, 5), random.randint(2, 5)
+                if a == c:
+                    continue
                 A, B = random.choice([-4, -3, -2, 2, 3, 4]), random.choice([-4, -3, -2, 2, 3, 4])
-                alg_uttryck_str = f"{a}(x {f'+ {A}' if A > 0 else f'- {-A}'}) - {c}(x {f'+ {B}' if B > 0 else f'- {-B}'})"
+                alg_uttryck_str = f"{a}(x {_tecken(A)}) - {c}(x {_tecken(B)})"
                 svar_ratt = formatera_svar(0, a - c, a * A - c * B)
                 d1 = formatera_svar(0, a + c, a * A + c * B)
                 d2 = formatera_svar(0, a - c + 1, a * A + c * B)
                 d3 = formatera_svar(0, a + c - 1, a * A - c * B)
+                forklaring = (
+                    f"Multiplicera in i båda parenteserna (tänk på minustecknet framför {c}): "
+                    f"{a}x {_tecken(a * A)} - {c}x {_tecken(-c * B)} = {svar_ratt}."
+                )
 
             elif typ == 'mult_parentes':
                 A = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
                 B = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
-                alg_uttryck_str = f"(x {f'+ {A}' if A > 0 else f'- {-A}'})(x {f'+ {B}' if B > 0 else f'- {-B}'})"
+                alg_uttryck_str = f"(x {_tecken(A)})(x {_tecken(B)})"
                 svar_ratt = formatera_svar(1, A + B, A * B)
-                # Realistiska tecken- och termfel på både x-koefficient och konstantterm
-                d1 = formatera_svar(1, -(A + B), A * B)
-                d2 = formatera_svar(1, A - B, -A * B)
-                d3 = formatera_svar(1, -A + B, -A * B)
+                if A == -B:
+                    # Konjugatfall: (x + A)(x - A) = x^2 - A^2
+                    d1 = formatera_svar(1, 2 * abs(A), A * B)
+                    d2 = formatera_svar(1, -2 * abs(A), A * B)
+                    d3 = formatera_svar(1, 0, -A * B)
+                elif A == B:
+                    # Kvadratfall: (x + A)(x + A) = x^2 + 2Ax + A^2
+                    d1 = formatera_svar(1, -2 * A, A * A)
+                    d2 = formatera_svar(1, 0, A * A)
+                    d3 = formatera_svar(1, 2 * A, -A * A)
+                else:
+                    d1 = formatera_svar(1, -(A + B), A * B)
+                    d2 = formatera_svar(1, A - B, -A * B)
+                    d3 = formatera_svar(1, -A + B, -A * B)
+                forklaring = (
+                    f"Multiplicera varje term i första parentesen med varje term i den andra: "
+                    f"x² {_tecken(B)}x {_tecken(A)}x {_tecken(A * B)} = {svar_ratt}."
+                )
 
             elif typ == 'faktorisera':
                 k = random.choice([2, 3, 4, 5, 6, 7])
@@ -217,7 +297,8 @@ def skapa_alg_uttryck_uppgift(niva):
                 svar_ratt = f"{k}({a}x {op} {b})"
                 d1 = f"{a}({k}x {op} {b})"
                 d2 = f"{k}({a}x {op} {k * b})"
-                d3 = f"{k}x({a} {op} {b})" if op == '+' else f"{k}x({a} - {b})"
+                d3 = f"{k}x({a} {op} {b})"
+                forklaring = f"Största gemensamma faktor i {k * a}x och {k * b} är {k}. Bryter du ut {k} får du {svar_ratt}."
 
         else:  # Nivå 2
             typ = random.choice([
@@ -241,9 +322,11 @@ def skapa_alg_uttryck_uppgift(niva):
                 if random.choice([True, False]):
                     fraga = "Hur många kronor får den som får den STÖRSTA andelen?"
                     svar = max(A, B) * k
+                    forklaring = f"Totalt finns {A} + {B} = {A + B} delar. En del är {total} / {A + B} = {k} kr. Den största andelen är {max(A, B)} · {k} = {svar} kr."
                 else:
                     fraga = "Hur många kronor får den som får den MINSTA andelen?"
                     svar = min(A, B) * k
+                    forklaring = f"Totalt finns {A} + {B} = {A + B} delar. En del är {total} / {A + B} = {k} kr. Den minsta andelen är {min(A, B)} · {k} = {svar} kr."
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
@@ -253,6 +336,7 @@ def skapa_alg_uttryck_uppgift(niva):
                     svarstyp="int",
                     suffix="kr",
                     undertext="Svara med ett heltal.",
+                    losningsforslag=forklaring,
                 )
 
             elif typ == 'forhallande_tre_parter':
@@ -264,25 +348,27 @@ def skapa_alg_uttryck_uppgift(niva):
                 recept_typ = random.choice(['marinad', 'betong'])
                 if recept_typ == 'marinad':
                     info = f"Ett recept på marinad anger förhållandet mellan olja, soja och vinäger till {A}:{B}:{C}. Du gör en stor sats och använder {A * k}\xa0msk olja."
-                    delar = [('soja', B * k), ('vinäger', C * k)]
+                    delar = [('soja', B, B * k), ('vinäger', C, C * k)]
                     vald_del = random.choice(delar)
                     fraga = f"Hur många matskedar {vald_del[0]} ska du använda?"
                     suffix = "msk"
                 else:
                     info = f"För att blanda en viss sorts betong är förhållandet mellan cement, grus och sand {A}:{B}:{C}. Du använder {A * k}\xa0kg cement."
-                    delar = [('grus', B * k), ('sand', C * k)]
+                    delar = [('grus', B, B * k), ('sand', C, C * k)]
                     vald_del = random.choice(delar)
                     fraga = f"Hur många kg {vald_del[0]} ska du använda?"
                     suffix = "kg"
+                forklaring = f"1 del motsvarar {A * k} / {A} = {k} {suffix}. Eftersom {vald_del[0]} är {vald_del[1]} delar blir det {vald_del[1]} · {k} = {vald_del[2]} {suffix}."
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
                     fraga=fraga,
-                    ratt_svar=vald_del[1],
+                    ratt_svar=vald_del[2],
                     input_typ="text",
                     svarstyp="int",
                     suffix=suffix,
                     undertext="Svara med ett heltal.",
+                    losningsforslag=forklaring,
                 )
 
             elif typ == 'likhet_parentes':
@@ -302,6 +388,11 @@ def skapa_alg_uttryck_uppgift(niva):
                 HL = f"{D}( \\dots )"
                 alg_uttryck_str = f"{VL} = {HL}"
                 svar_ratt = formatera_polynom([(E, 'x'), (F, '')])
+                vl_utvecklat = formatera_polynom([(A * B, 'x'), (A * C, '')])
+                forklaring = (
+                    f"Multiplicera ut vänsterledet till {vl_utvecklat}. "
+                    f"Dividera sedan varje term med {D} för att se vad som ska stå i parentesen: {svar_ratt}."
+                )
                 return Uppgift(
                     info_text="Skriv ett uttryck i parentesen så att likheten gäller:",
                     latex_text=alg_uttryck_str,
@@ -310,6 +401,7 @@ def skapa_alg_uttryck_uppgift(niva):
                     ratt_svar=svar_ratt,
                     input_typ="text",
                     svarstyp="string_math",
+                    losningsforslag=forklaring,
                 )
 
             elif typ == 'ekvation_uttryck':
@@ -323,7 +415,6 @@ def skapa_alg_uttryck_uppgift(niva):
                 if variant == 'multipel_add_sub':
                     a = random.choice([2, 3, 4, 5])
                     k = random.choice([2, 3])
-                    # Välj b så att b inte är jämnt delbart med a (t.ex. 3x = 11 -> 6x + 4)
                     b = random.choice([v for v in range(5, 20) if v % a != 0])
                     c = random.choice([-7, -5, -4, -3, 3, 4, 5, 6, 8])
 
@@ -353,7 +444,6 @@ def skapa_alg_uttryck_uppgift(niva):
                 elif variant == 'halva_add_sub':
                     halv_a = random.choice([2, 3, 4, 5])
                     a = halv_a * 2
-                    # Välj jämnt b som inte är delbart med a (t.ex. 6x = 10 -> 3x + 4)
                     b = random.choice([v for v in range(4, 22, 2) if v % a != 0])
                     c = random.choice([-7, -5, -4, -3, 3, 4, 5, 6, 8])
 
@@ -366,7 +456,7 @@ def skapa_alg_uttryck_uppgift(niva):
                         f"måste {halv_a}x vara hälften av {b}, alltså {halv_b}. Då blir {uttryck} = {steg}."
                     )
 
-                else:  # halva_omvand (t.ex. 6x = 10 -> 20 - 3x)
+                else:  # halva_omvand
                     halv_a = random.choice([2, 3, 4, 5])
                     a = halv_a * 2
                     b = random.choice([v for v in range(4, 22, 2) if v % a != 0])
@@ -391,6 +481,27 @@ def skapa_alg_uttryck_uppgift(niva):
                     losningsforslag=forklaring,
                 )
 
+            elif typ == 'rationell':
+                C = random.choice([2, 3, 4, 5])
+                a, b = random.choice([-4, -3, -2, 2, 3, 4]), random.choice([-5, -4, -3, -2, 2, 3, 4, 5])
+                alg_uttryck_str = f"\\frac{{{a * C}x^2 {_tecken(b * C)}x}}{{{C}x}}"
+                svar_ratt = f"{a}x {_tecken(b)}"
+                forklaring = (
+                    f"Dividera varje term i täljaren med {C}x: "
+                    f"{a * C}x² / ({C}x) = {a}x och {b * C}x / ({C}x) = {b}. "
+                    f"Det ger {svar_ratt}."
+                )
+                return Uppgift(
+                    info_text="Förenkla uttrycket så långt som möjligt:",
+                    latex_text=alg_uttryck_str,
+                    undertext="Svara på formen ax + b (t.ex. 3x - 2).",
+                    fraga="Skriv det förenklade uttrycket:",
+                    ratt_svar=svar_ratt,
+                    input_typ="text",
+                    svarstyp="string_math",
+                    losningsforslag=forklaring,
+                )
+
             elif typ == 'faktorisera_avancerat':
                 c, a = random.choice([2, 3, 4, 5]), random.choice([2, 3, 4, 5])
                 b = random.choice([1, 2, 3, 4, 5])
@@ -405,16 +516,20 @@ def skapa_alg_uttryck_uppgift(niva):
                     alg_uttryck_str = f"{c * a}x^2 {op} {c * b}x"
                     svar_ratt = f"{c}x({a}x {op} {b})"
                     d1, d2, d3 = f"{a}x({c}x {op} {b})", f"{c}({a}x^2 {op} {b}x)", f"{c}x^2({a} {op} {b})"
+                forklaring = f"Båda termerna har {c}x som största gemensamma faktor. Bryter du ut {c}x får du {svar_ratt}."
 
             elif typ == 'mult_parentes_koeff':
                 a, c = random.choice([2, 3, 4]), random.choice([2, 3, 4])
                 b, d = random.choice([-4, -3, -2, -1, 1, 2, 3, 4]), random.choice([-4, -3, -2, -1, 1, 2, 3, 4])
-                alg_uttryck_str = f"({a}x {f'+ {b}' if b > 0 else f'- {-b}'})({c}x {f'+ {d}' if d > 0 else f'- {-d}'})"
+                alg_uttryck_str = f"({a}x {_tecken(b)})({c}x {_tecken(d)})"
                 svar_ratt = formatera_svar(a * c, a * d + b * c, b * d)
-                # Förvräng både x-termen och konstanttermen så rätt x-koefficient inte sticker ut
                 d1 = formatera_svar(a * c, a * d - b * c, -b * d)
                 d2 = formatera_svar(a * c, -(a * d + b * c), b * d)
                 d3 = formatera_svar(a * c, a * c + b * d, -b * d)
+                forklaring = (
+                    f"Multiplicera varje term i första parentesen med varje term i den andra: "
+                    f"{a * c}x² {_tecken(a * d)}x {_tecken(b * c)}x {_tecken(b * d)} = {svar_ratt}."
+                )
 
             elif typ == 'flersteg':
                 a = random.choice([2, 3])
@@ -423,23 +538,17 @@ def skapa_alg_uttryck_uppgift(niva):
                     random.choice([-3, -2, -1, 1, 2, 3]),
                     random.choice([-3, -2, -1, 1, 2, 3]),
                 )
-                alg_uttryck_str = f"x({a}x {f'+ {b}' if b > 0 else f'- {-b}'}) - (x {f'+ {c}' if c > 0 else f'- {-c}'})(x {f'+ {d}' if d > 0 else f'- {-d}'})"
+                alg_uttryck_str = f"x({a}x {_tecken(b)}) - (x {_tecken(c)})(x {_tecken(d)})"
                 svar_ratt = formatera_svar(a - 1, b - (c + d), -(c * d))
                 d1 = formatera_svar(a, b - (c + d), c * d)
                 d2 = formatera_svar(a + 1, b + c - d, -(c * d))
                 d3 = formatera_svar(a - 1, b + c + d, c * d)
-
-            elif typ == 'rationell':
-                C = random.choice([2, 3, 4, 5])
-                a, b = random.choice([-4, -3, -2, 2, 3, 4]), random.choice([-5, -4, -3, -2, 2, 3, 4, 5])
-                B_str = f"+ {b * C}" if b * C > 0 else f"- {-b * C}"
-                alg_uttryck_str = f"\\frac{{{a * C}x^2 {B_str}x}}{{{C}x}}"
-                b_svar = f"+ {b}" if b > 0 else f"- {-b}"
-                svar_ratt = f"{a}x {b_svar}"
-                B_fel = f"+ {b * C}" if b * C > 0 else f"- {-b * C}"
-                d1 = f"{a}x^2 {b_svar}"
-                d2 = f"{a * C}x {b_svar}"
-                d3 = f"{a}x {B_fel}"
+                forklaring = (
+                    f"Multiplicera först ut x({a}x {_tecken(b)}) = {a}x² {_tecken(b)}x och "
+                    f"(x {_tecken(c)})(x {_tecken(d)}) inom en egen parentes. "
+                    f"Byt sedan tecken på alla termer i den andra parentesen på grund av minustecknet framför, "
+                    f"och förenkla till {svar_ratt}."
+                )
 
         if svar_ratt is None or d1 is None or d2 is None or d3 is None:
             continue
@@ -460,6 +569,7 @@ def skapa_alg_uttryck_uppgift(niva):
         alternativ=alternativ,
         input_typ="radio",
         svarstyp="string",
+        losningsforslag=forklaring,
     )
 
 
