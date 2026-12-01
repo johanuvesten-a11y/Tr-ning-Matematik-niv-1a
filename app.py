@@ -41,39 +41,57 @@ input[type="text"] {
 """, unsafe_allow_html=True)
 
 # ==========================================
-# KATEGORIER OCH TITLAR
+# KATEGORIER, MENYORDNING OCH TITLAR
 # ==========================================
 KATEGORIER = {
-    "Funktioner: Grafisk lösning": skapa_graf_uppgift,
-    "Funktioner: Algebraisk lösning": skapa_alg_func_uppgift,
-    "Ekvationer": skapa_ekv_uppgift,
     "Algebra": skapa_alg_uttryck,
-    "Lån och ränta": skapa_lan,
+    "Ekvationer": skapa_ekv_uppgift,
     "Förändringsfaktor": skapa_ff,
-    "Index": skapa_index,
+    "Lån och ränta": skapa_lan,
     "Kalkylblad": skapa_kalkylblad,
+    "Procent vs Procentenheter": skapa_procent,
+    "Index": skapa_index,
     "Sannolikhetslära": skapa_slump,
     "Statistik": skapa_stat_uppgift,
-    "Procent vs Procentenheter": skapa_procent,
+    "Funktioner: Grafisk lösning": skapa_graf_uppgift,
+    "Funktioner: Algebraisk lösning": skapa_alg_func_uppgift,
     "Problemlösning": skapa_problemlosning,
 }
 
+MENY_ORDNING = [
+    "Algebra",
+    "Ekvationer",
+    "Förändringsfaktor",
+    "Lån och ränta",
+    "Kalkylblad",
+    "Procent vs Procentenheter",
+    "Index",
+    "Träning till halvkursprov",
+    "Sannolikhetslära",
+    "Statistik",
+    "Funktioner: Grafisk lösning",
+    "Funktioner: Algebraisk lösning",
+    "Problemlösning",
+    "Blandat (Slumpas)",
+]
+
 TITLAR = {
-    "Funktioner: Grafisk lösning": "Grafisk avläsning av funktioner",
-    "Funktioner: Algebraisk lösning": "Algebraisk lösning av funktioner",
-    "Ekvationer": "Lös ekvationerna",
     "Algebra": "Algebra & Förhållanden",
-    "Lån och ränta": "Beräkna Lån och Ränta",
+    "Ekvationer": "Lös ekvationerna",
     "Förändringsfaktor": "Träna på Förändringsfaktor",
-    "Index": "Index och Prisutveckling",
+    "Lån och ränta": "Beräkna Lån och Ränta",
     "Kalkylblad": "Formler i Kalkylblad",
+    "Procent vs Procentenheter": "Procent och Procentenheter",
+    "Index": "Index och Prisutveckling",
+    "Träning till halvkursprov": "Träning inför halvkursprov",
     "Sannolikhetslära": "Träna på Sannolikhetslära",
     "Statistik": "Tolka Statistik och Diagram",
-    "Procent vs Procentenheter": "Procent och Procentenheter",
+    "Funktioner: Grafisk lösning": "Grafisk avläsning av funktioner",
+    "Funktioner: Algebraisk lösning": "Algebraisk lösning av funktioner",
     "Problemlösning": "Problemlösning & Lästal",
-    "Träning till halvkursprov": "Träning inför halvkursprov",
     "Blandat (Slumpas)": "Blandade uppgifter - Träna på allt!",
 }
+
 
 def generera_ny_uppgift():
     st.session_state.rattat = False
@@ -95,12 +113,12 @@ def generera_ny_uppgift():
 
     elif kat == "Träning till halvkursprov":
         halvkursprov_kategorier = [
-            "Ekvationer",
             "Algebra",
-            "Lån och ränta",
+            "Ekvationer",
             "Förändringsfaktor",
-            "Index",
+            "Lån och ränta",
             "Procent vs Procentenheter",
+            "Index",
         ]
         valbar_kat = random.choice(halvkursprov_kategorier)
         u = KATEGORIER[valbar_kat](niva)
@@ -121,7 +139,7 @@ def generera_ny_uppgift():
 st.sidebar.title("Välj Träningsläge")
 vald_kategori = st.sidebar.radio(
     "Vad vill du träna på?",
-    list(KATEGORIER.keys()) + ["Träning till halvkursprov", "Blandat (Slumpas)"],
+    MENY_ORDNING,
 )
 
 if "aktuell_kategori" not in st.session_state or st.session_state.aktuell_kategori != vald_kategori:
