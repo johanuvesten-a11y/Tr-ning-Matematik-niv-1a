@@ -292,7 +292,6 @@ def skapa_lan_uppgift(niva):
 
 def skapa_ff_uppgift(niva):
     fmt = lambda v: f"{round(v, 4):g}".replace(".", ",")
-
     if niva == 1:
         typ = random.choice([
             'berakna_ff',
@@ -304,7 +303,6 @@ def skapa_ff_uppgift(niva):
             'samma_ff_varde',
             'samma_ff_total_procent',
         ])
-
         if typ == 'berakna_ff':
             riktning = random.choice(['ökar', 'minskar'])
             procent = round(random.uniform(1.5, 80.5), 1) if random.choice([True, False]) else random.randint(5, 80)
@@ -320,7 +318,6 @@ def skapa_ff_uppgift(niva):
                 svarstyp="float",
                 losningsforslag=f"100\xa0% {tecken} {fmt(procent)}\xa0% = {fmt(ny_proc)}\xa0%. Dela med 100 så får du förändringsfaktorn {fmt(ff)}.",
             )
-
         elif typ == 'hitta_procent':
             riktning = random.choice(['ökar', 'minskar'])
             procent = round(random.uniform(1.5, 95.5), 1) if random.choice([True, False]) else random.randint(5, 95)
@@ -338,7 +335,6 @@ def skapa_ff_uppgift(niva):
                 svarstyp="procent",
                 losningsforslag=forklaring,
             )
-
         elif typ == 'nytt_pris':
             startpris = random.choice([100, 200, 250, 400, 500, 800, 1000, 1500])
             riktning = random.choice(['höjs', 'sänks'])
@@ -355,7 +351,6 @@ def skapa_ff_uppgift(niva):
                 suffix="kr",
                 losningsforslag=f"Förändringsfaktorn är {fmt(ff)}. Multiplicera startpriset med förändringsfaktorn: {formatera_kr(startpris)} · {fmt(ff)} = {formatera_kr(nytt)}\xa0kr.",
             )
-
         elif typ == 'flera_steg_pris':
             if random.choice([True, False]):
                 startpris = random.choice([400, 500, 600, 800, 1000, 1200, 1500, 2000])
@@ -376,7 +371,6 @@ def skapa_ff_uppgift(niva):
                 slutpris = int(round(startpris * f1 * f2))
                 info = f"En vara kostar {formatera_kr(startpris)}\xa0kr. Priset {r1} först med {p1}\xa0% och {r2} därefter med {p2}\xa0%."
                 fraga = "Vad blir det nya priset efter båda ändringarna? (Svara avrundat till hela kronor)"
-
             return Uppgift(
                 info_box_text=info,
                 info_box_style="green",
@@ -388,7 +382,6 @@ def skapa_ff_uppgift(niva):
                 undertext="Räkna med förändringsfaktorerna i följd.",
                 losningsforslag=f"Förändringsfaktorerna är {fmt(f1)} och {fmt(f2)}. Multiplicera i följd: {formatera_kr(startpris)} · {fmt(f1)} · {fmt(f2)} = {formatera_kr(slutpris)}\xa0kr.",
             )
-
         elif typ == 'flera_steg_total_procent':
             kombinationer = [
                 ('ökar', 25, 'minskar', 20),
@@ -406,14 +399,12 @@ def skapa_ff_uppgift(niva):
             f2 = round(1 + p2 / 100 if r2 == 'ökar' else 1 - p2 / 100, 4)
             tot_ff = round(f1 * f2, 4)
             tot_proc = int(round((tot_ff - 1) * 100))
-
             if tot_proc == 0:
                 tolkning = "det motsvarar 0\xa0% (värdet är tillbaka på startvärdet)."
             elif tot_proc > 0:
                 tolkning = f"det motsvarar en total ökning med {tot_proc}\xa0%."
             else:
                 tolkning = f"det motsvarar en total minskning med {abs(tot_proc)}\xa0% (svaras {tot_proc})."
-
             return Uppgift(
                 info_box_text=f"Värdet på en fond {r1} först med {p1}\xa0% under ett år och {r2} sedan med {p2}\xa0% året efter.",
                 info_box_style="green",
@@ -424,7 +415,6 @@ def skapa_ff_uppgift(niva):
                 undertext="Multiplicera de två förändringsfaktorerna med varandra.",
                 losningsforslag=f"Den sammanlagda förändringsfaktorn är {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}, och {tolkning}",
             )
-
         elif typ == 'flera_steg_baklanges':
             gammalt_pris = random.choice([500, 800, 1000, 1200, 1500, 2000, 2500, 4000, 5000])
             kombinationer = [
@@ -440,7 +430,6 @@ def skapa_ff_uppgift(niva):
             f2 = round(1 + p2 / 100 if r2 == 'höjs' else 1 - p2 / 100, 4)
             tot_ff = round(f1 * f2, 4)
             nytt_pris = int(round(gammalt_pris * tot_ff))
-
             return Uppgift(
                 info_box_text=f"Efter att priset på en vara {r1} med {p1}\xa0% och därefter {r2} med {p2}\xa0% kostar den nu {formatera_kr(nytt_pris)}\xa0kr.",
                 info_box_style="green",
@@ -452,7 +441,6 @@ def skapa_ff_uppgift(niva):
                 undertext="Räkna ut den totala förändringsfaktorn och dividera det nya priset med den.",
                 losningsforslag=f"Den sammanlagda förändringsfaktorn är {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}. Dividera det nya priset med förändringsfaktorn: {formatera_kr(nytt_pris)} / {fmt(tot_ff)} = {formatera_kr(gammalt_pris)}\xa0kr.",
             )
-
         elif typ == 'samma_ff_varde':
             if random.choice([True, False]):
                 kapital = random.choice([5000, 10000, 15000, 20000, 25000, 50000])
@@ -473,7 +461,6 @@ def skapa_ff_uppgift(niva):
                 info = f"Du köper en {foremal} för {formatera_kr(startvarde)}\xa0kr. Värdet minskar med i genomsnitt {minskning}\xa0% per år."
                 fraga = f"Vad är värdet efter {ar}\xa0år? (Svara avrundat till hela kronor)"
                 forklaring = f"Förändringsfaktorn varje år är {fmt(ff)}. Efter {ar}\xa0år är värdet {formatera_kr(startvarde)} · {fmt(ff)}^{ar} ≈ {formatera_kr(slutvarde)}\xa0kr."
-
             return Uppgift(
                 info_box_text=info,
                 info_box_style="green",
@@ -485,7 +472,6 @@ def skapa_ff_uppgift(niva):
                 undertext="Använd miniräknare och räkna med upprepad förändringsfaktor.",
                 losningsforslag=forklaring,
             )
-
         elif typ == 'samma_ff_total_procent':
             if random.choice([True, False]):
                 p = random.choice([2, 2.5, 3, 4, 5, 6, 8, 10])
@@ -505,7 +491,6 @@ def skapa_ff_uppgift(niva):
                 info = f"Värdet på en maskin minskar med {p}\xa0% varje år under {ar}\xa0år."
                 fraga = f"Med hur många procent har värdet minskat totalt efter {ar}\xa0år? (Svara med en decimal)"
                 forklaring = f"Förändringsfaktorn är {fmt(ff)} varje år. Efter {ar}\xa0år är den totala förändringsfaktorn {fmt(ff)}^{ar} ≈ {fmt(tot_ff)}, vilket motsvarar en minskning med {fmt(tot_proc)}\xa0%."
-
             return Uppgift(
                 info_box_text=info,
                 info_box_style="green",
@@ -516,7 +501,6 @@ def skapa_ff_uppgift(niva):
                 undertext="Beräkna först den totala förändringsfaktorn för hela perioden.",
                 losningsforslag=forklaring,
             )
-
     else:
         typ = random.choice(['hitta_gammalt', 'upprepad_procent'])
         if typ == 'hitta_gammalt':
@@ -553,6 +537,7 @@ def skapa_ff_uppgift(niva):
                 losningsforslag=f"Multiplicera de två förändringsfaktorerna med varandra: {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}.",
             )
 
+
 def _bygg_indextabell_html(ar_lista, index_lista):
     """Bygger en tydlig indextabell med årtal och indextal."""
     html = """
@@ -564,7 +549,6 @@ def _bygg_indextabell_html(ar_lista, index_lista):
     """
     for ar in ar_lista:
         html += f'<th style="padding: 8px 12px; border: 1px solid #ccc; color: black;">{ar}</th>'
-
     html += """
                 </tr>
             </thead>
@@ -574,7 +558,6 @@ def _bygg_indextabell_html(ar_lista, index_lista):
     """
     for idx in index_lista:
         html += f'<td style="padding: 8px 12px; border: 1px solid #ccc; color: black;">{idx}</td>'
-
     html += """
                 </tr>
             </tbody>
@@ -592,10 +575,8 @@ def skapa_index_uppgift(niva):
         "prisindex för drivmedel",
         "prisindex för kollektivtrafik",
     ]
-
     if niva == 1:
         typ = random.choice(['index_berakna', 'index_nytt_varde', 'index_procentuell_forandring'])
-
         if typ == 'index_berakna':
             start_ar = random.randint(2018, 2021)
             senare_ar = start_ar + random.randint(2, 4)
@@ -611,14 +592,12 @@ def skapa_index_uppgift(niva):
                 svarstyp="int",
                 losningsforslag=f"Dela det nya priset med basårets pris och multiplicera med 100: ({P1} / {P0}) · 100 = {idx_val}.",
             )
-
         elif typ == 'index_nytt_varde':
             start_ar = random.randint(2018, 2020)
             ar_lista = [start_ar + k for k in range(5)]
             P0 = random.choice([100, 200, 500, 1000, 2000, 5000])
             idx_val = random.choice([112, 115, 120, 130, 140, 150])
             P1 = int(P0 * idx_val / 100)
-
             mal_pos = random.randint(2, 4)
             index_lista = [100]
             for k in range(1, 5):
@@ -628,7 +607,6 @@ def skapa_index_uppgift(niva):
                     index_lista.append(round(100 + (idx_val - 100) * (k / mal_pos)))
                 else:
                     index_lista.append(index_lista[-1] + random.randint(4, 10))
-
             tabell = _bygg_indextabell_html(ar_lista, index_lista)
             vara = random.choice(varor)
             return Uppgift(
@@ -642,11 +620,9 @@ def skapa_index_uppgift(niva):
                 suffix="kr",
                 losningsforslag=f"Läs av index för år {ar_lista[mal_pos]} i tabellen ({idx_val}). Förändringsfaktorn är {idx_val}/100 = {idx_val/100:g}, så priset blir {P0} · {idx_val/100:g} = {P1}\xa0kr.",
             )
-
         elif typ == 'index_procentuell_forandring':
             start_ar = random.randint(2018, 2020)
             ar_lista = [start_ar + k for k in range(5)]
-
             pos1, pos2 = sorted(random.sample([0, 1, 2, 3, 4], 2))
             if pos1 == 0:
                 i1 = 100
@@ -660,23 +636,19 @@ def skapa_index_uppgift(niva):
                     if (val_1 * (100 + p_okning)) % 100 == 0
                 ]
                 i1, ans, i2 = random.choice(giltiga_par)
-
             index_lista = [0] * 5
             index_lista[0] = 100
             index_lista[pos1] = i1
             index_lista[pos2] = i2
-
             for k in range(1, pos1):
                 index_lista[k] = round(100 + (i1 - 100) * (k / pos1))
             for k in range(pos1 + 1, pos2):
                 index_lista[k] = round(i1 + (i2 - i1) * ((k - pos1) / (pos2 - pos1)))
             for k in range(pos2 + 1, 5):
                 index_lista[k] = index_lista[k - 1] + random.randint(4, 12)
-
             tabell = _bygg_indextabell_html(ar_lista, index_lista)
             vara = random.choice(varor)
             ar_1, ar_2 = ar_lista[pos1], ar_lista[pos2]
-
             return Uppgift(
                 info_box_text=f"Tabellen visar {vara} mellan åren {ar_lista[0]} och {ar_lista[-1]} (basår {ar_lista[0]}).",
                 info_box_style="green",
@@ -688,7 +660,6 @@ def skapa_index_uppgift(niva):
                 suffix="%",
                 losningsforslag=f"Läs av värdena i tabellen: år {ar_1} var index {i1} och år {ar_2} var index {i2}. Förändringsfaktorn är {i2} / {i1} = {i2/i1:g}, vilket motsvarar en ökning med {ans}\xa0%.",
             )
-
     else:  # Nivå 2
         typ = random.choice(['index_byta_basar', 'index_reallon'])
         if typ == 'index_byta_basar':
@@ -705,7 +676,6 @@ def skapa_index_uppgift(niva):
             old_i2, old_i3, new_i3 = random.choice(komb)
             index_lista = [100, old_i2, old_i3, old_i3 + random.randint(6, 15)]
             tabell = _bygg_indextabell_html(ar_lista, index_lista)
-
             return Uppgift(
                 info_box_text=f"Tabellen visar en indexserie med {ar_lista[0]} som basår. Man bestämmer sig sedan för att byta basår till år {ar_lista[1]}.",
                 info_box_style="green",
@@ -716,7 +686,6 @@ def skapa_index_uppgift(niva):
                 svarstyp="int",
                 losningsforslag=f"Dela det gamla indextalet för år {ar_lista[2]} ({old_i3}) med det nya basårets index för år {ar_lista[1]} ({old_i2}) och multiplicera med 100: ({old_i3} / {old_i2}) · 100 = {new_i3}.",
             )
-
         elif typ == 'index_reallon':
             ar_1 = random.randint(2016, 2019)
             ar_2 = ar_1 + random.randint(3, 5)
@@ -735,6 +704,7 @@ def skapa_index_uppgift(niva):
                 suffix="kr",
                 losningsforslag=f"Dividera lönen år {ar_2} med KPI och multiplicera med 100: ({formatera_kr(new_lon)} / {kpi}) · 100 = {formatera_kr(reallon)}\xa0kr.",
             )
+
 
 def skapa_procent_vs_enheter_uppgift(niva=1):
     if niva == 1:
@@ -1195,7 +1165,6 @@ def skapa_problemlosning_uppgift(niva):
             x1, x2 = random.sample(sc["x_val"], 2)
             y1 = round(k * x1, 4)
             y2 = round(k * x2, 4)
-
             fmt = lambda v: f"{v:g}".replace(".", ",")
             info_text = f"{sc['intro']} {sc['exempel'].format(x1=x1, y1=fmt(y1))}"
             fraga_text = sc["fraga"].format(x2=x2)
@@ -1371,7 +1340,7 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_vita
-                    alts = [f"${ratt}$", r"$\frac{n(n-1)}{2}$", r"$\frac{{n}^{2}}{2}$", "${n}^{2}+1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n-1)}{2}$", r"$\frac{n^2}{2}$", "$n^2+1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
@@ -1389,7 +1358,7 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_gra
-                    alts = [f"${ratt}$", r"$\frac{n(n+1)}{2}$", r"$\frac{{n}^{2}}{2}$", "${n}^{2}-1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n+1)}{2}$", r"$\frac{n^2}{2}$", "$n^2-1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
@@ -1418,11 +1387,11 @@ def skapa_problemlosning_uppgift(niva):
                         ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                         undertext="Börja gärna med att ställa upp tabellvärden på ett papper."
                     )
-                else:
+                else:  # monster_typ == 2
                     ratt = formel_tot
-                    d1 = "n^2 + (n-1)^2"
-                    d2 = "2n^2 + 1"
-                    d3 = "(n+1)^2 + n"
+                    d1 = "(n+1)^2 + (n-1)^2"
+                    d2 = "n^2 + n + 1"
+                    d3 = "2n^2 + 1"
                     alts = [f"${ratt}$", f"${d1}$", f"${d2}$", f"${d3}$"]
                     random.shuffle(alts)
                     return Uppgift(
@@ -1433,137 +1402,207 @@ def skapa_problemlosning_uppgift(niva):
                     )
         elif typ == 'pizza_brak':
             namn1, namn2 = random.sample(namn_lista, 2)
-            A_den = random.choice([3, 4, 5])
-            B_den = random.choice([2, 3])
-            kvar_1 = Fraction(1, 1) - Fraction(1, A_den)
-            ata_2 = Fraction(1, B_den) * kvar_1
-            kvar_total = kvar_1 - ata_2
-            info = f"{namn1} och {namn2} köper en stor pizza tillsammans. {namn1} äter upp 1/{A_den} av hela pizzan. Senare äter {namn2} upp 1/{B_den} av det som är kvar."
+            kombos = [
+                (Fraction(1, 3), Fraction(1, 4)),
+                (Fraction(1, 4), Fraction(1, 3)),
+                (Fraction(2, 5), Fraction(1, 3)),
+                (Fraction(1, 5), Fraction(1, 4)),
+                (Fraction(1, 4), Fraction(2, 5)),
+                (Fraction(2, 5), Fraction(1, 4)),
+                (Fraction(1, 6), Fraction(1, 5)),
+            ]
+            f1, f2 = random.choice(kombos)
+            rest = (1 - f1) * (1 - f2)
+            d1 = 1 - f1 - f2
+            d2 = (1 - f1) * f2
+            d3 = f1 + f2
+            fmt_brak = lambda fr: f"$\\frac{{{fr.numerator}}}{{{fr.denominator}}}$"
+            ratt = fmt_brak(rest)
+            alts = [ratt, fmt_brak(d1), fmt_brak(d2), fmt_brak(d3)]
+            random.shuffle(alts)
+            info = (
+                f"{namn1} och {namn2} delar på en pizza. {namn1} äter {f1.numerator}/{f1.denominator} av hela pizzan. "
+                f"{namn2} äter sedan {f2.numerator}/{f2.denominator} av det som är kvar."
+            )
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Hur stor andel av HELA pizzan finns sedan kvar?",
-                ratt_svar=kvar_total, input_typ="text", svarstyp="fraction",
-                undertext="Lös uppgiften med huvudräkning (utan miniräknare).\nSvara i bråkform med ett snedstreck (t.ex. 3/8)."
+                fraga="Hur stor andel av hela pizzan är kvar efter att båda har ätit?",
+                ratt_svar=ratt, alternativ=alts, input_typ="radio", svarstyp="string",
+                undertext="Räkna stegvis: börja med hur mycket som finns kvar efter första personen."
             )
         elif typ == 'algebraisk_forstaelse':
-            namn1, namn2 = random.sample(namn_lista, 2)
-            proc_okning = random.choice([15, 20, 25, 30, 40])
-            dec_okning = round(proc_okning / 100.0, 2)
-            info = f"{namn1} väger <i>a</i>\xa0kg och {namn2} väger <i>b</i>\xa0kg. Du vet att följande samband gäller:<br><br><b>a + {str(dec_okning).replace('.', ',')}a = b</b>"
-            ratt1 = f"{namn2} väger {proc_okning}\xa0% mer än {namn1}"
-            ratt2 = f"{namn2}s vikt är {str(round(1 + dec_okning, 2)).replace('.', ',')} gånger {namn1}s vikt"
-            fel1 = f"{namn1} väger {proc_okning}\xa0% mer än {namn2}"
-            fel2 = f"{namn1} väger {str(dec_okning).replace('.', ',')}\xa0kg mer än {namn2}"
-            fel3 = f"{namn2} väger {str(dec_okning).replace('.', ',')}\xa0kg mer än {namn1}"
-            fel4 = f"{namn1}s vikt är {str(round(1 + dec_okning, 2)).replace('.', ',')} gånger {namn2}s vikt"
-            valt_ratt = random.choice([ratt1, ratt2])
-            alts_visning = random.sample([valt_ratt, fel1, random.choice([fel2, fel3]), fel4], 4)
+            namn1, namn2, namn3 = random.sample(namn_lista, 3)
+            diff = random.choice([2, 3, 4, 5, 6])
+            info = (
+                f"{namn1} är {diff}\xa0år äldre än {namn2}, och {namn3} är dubbelt så gammal som {namn1}.<br><br>"
+                f"Anta att {namn2} är <i>x</i> år gammal."
+            )
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Vilket av följande alternativ stämmer alltid?",
-                ratt_svar=valt_ratt, alternativ=alts_visning, input_typ="radio", svarstyp="string",
-                undertext="Lös uppgiften med huvudräkning (utan miniräknare)."
+                fraga="Skriv ett så enkelt algebraiskt uttryck som möjligt för deras sammanlagda ålder.",
+                ratt_svar=f"4*x + {3 * diff}", input_typ="text", svarstyp="string_math",
+                undertext="Använd x som variabel."
             )
         elif typ == 'monster_stickor':
-            k = random.randint(2, 5)
-            m = random.randint(1, 4)
-            f1, f2, f3 = k * 1 + m, k * 2 + m, k * 3 + m
-            info = f"Ett mönster byggs med tändstickor.<br><br>&bull; Figur 1 består av {f1}\xa0stickor.<br>&bull; Figur 2 består av {f2}\xa0stickor.<br>&bull; Figur 3 består av {f3}\xa0stickor."
-            return Uppgift(
-                info_box_text=info, info_box_style="blue",
-                fraga="Skriv ett generellt algebraiskt uttryck för antalet stickor i figur n.",
-                ratt_svar=f"{k}*n + {m}", input_typ="text", svarstyp="string_math",
-                undertext="Lös uppgiften med huvudräkning (utan miniräknare).\nAnvänd n som variabel. Svara med ett uttryck, till exempel 6n + 2."
-            )
-        elif typ == 'tolka_uttryck_rabatt':
-            engangs = random.randint(5, 8) * 10 - 1
-            klipp = engangs * 10 - random.randint(10, 20) * 10
-            varianter = [
-                (f"(10 &middot; {engangs} - {klipp}) / 10", "Hur mycket man i snitt sparar per badtillfälle med rabattkortet."),
-                (f"{klipp} / 10", "Vad ett bad kostar per gång med rabattkortet."),
-                (f"10 &middot; {engangs} - {klipp}", "Hur mycket rabatt man får totalt för alla 10 gånger."),
-                (f"{klipp} / {engangs}", "Hur många gånger man måste bada för att tjäna in rabattkortet.")
+            figurer = [
+                ("trianglar", 3, 2, 1),
+                ("kvadrater", 4, 3, 1),
+                ("femhörningar", 5, 4, 1),
+                ("sexhörningar", 6, 5, 1),
             ]
-            valt_uttryck, ratt_svar_text = random.choice(varianter)
-            info = f"I simhallen kostar en engångsentré {engangs}\xa0kr. Man kan också köpa ett rabattkort för 10 gånger som kostar {klipp}\xa0kr.<br><br>En person beräknar följande:<br><b>{valt_uttryck}</b>"
-            alts = [v[1] for v in varianter]
+            form_namn, f1, k, m = random.choice(figurer)
+            f2 = f1 + k
+            f3 = f2 + k
+            f4 = f3 + k
+            info = (
+                f"Man lägger tändstickor i en rad av sammanhängande {form_namn}.<br><br>"
+                f"&bull; Figur 1 består av {f1}\xa0stickor.<br>"
+                f"&bull; Figur 2 består av {f2}\xa0stickor.<br>"
+                f"&bull; Figur 3 består av {f3}\xa0stickor.<br>"
+                f"&bull; Figur 4 består av {f4}\xa0stickor."
+            )
+            if random.choice([True, False]):
+                return Uppgift(
+                    info_box_text=info, info_box_style="blue",
+                    fraga="Skriv ett algebraiskt uttryck för antalet tändstickor i figur n.",
+                    ratt_svar=f"{k}*n + {m}", input_typ="text", svarstyp="string_math",
+                    undertext="Använd n som variabel."
+                )
+            else:
+                n_svar = random.randint(12, 30)
+                antal_stickor = k * n_svar + m
+                return Uppgift(
+                    info_box_text=info, info_box_style="blue",
+                    fraga=f"Vilket figurnummer har exakt {antal_stickor}\xa0tändstickor?",
+                    ratt_svar=n_svar, input_typ="text", svarstyp="int",
+                    undertext="Ställ gärna upp en formel för figur n och lös sedan en ekvation."
+                )
+        elif typ == 'tolka_uttryck_rabatt':
+            rabatt = random.choice([15, 20, 25, 30, 35])
+            ff = round(1 - rabatt / 100, 2)
+            ff_str = f"{ff:g}".replace(".", ",")
+            frakt = random.choice([49, 59, 79, 99])
+            info = (
+                f"En nätbutik har rea på jackor. Totalkostnaden <i>y</i> (i kr) för en jacka inklusive frakt "
+                f"beskrivs av formeln:<br><br><b>y = {ff_str}x + {frakt}</b><br><br>"
+                f"där <i>x</i> är jackans ordinarie pris i kronor."
+            )
+            ratt = f"Jackan säljs med {rabatt}\xa0% rabatt."
+            alts = [
+                ratt,
+                f"Jackan säljs med {int(round(ff * 100))}\xa0% rabatt.",
+                f"Jackans pris har höjts med {rabatt}\xa0%.",
+                f"Frakten kostar {ff_str}\xa0kr per jacka."
+            ]
             random.shuffle(alts)
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Förklara vad personen har beräknat genom att välja rätt svarsalternativ.",
-                ratt_svar=ratt_svar_text, alternativ=alts, input_typ="radio", svarstyp="string",
-                undertext="Läs uttrycket noggrant och fundera på vad uträkningen faktiskt ger för svar.<br>Lös uppgiften med huvudräkning (utan miniräknare)."
+                fraga=f"Vad innebär talet {ff_str} i formeln?",
+                ratt_svar=ratt, alternativ=alts, input_typ="radio", svarstyp="string"
             )
         elif typ == 'tidsvinst_hastighet':
-            combos = [(30, 60, 90, 10), (40, 80, 120, 10), (60, 90, 120, 10), (20, 60, 80, 5), (10, 40, 60, 5)]
-            s, v1, v2, t = random.choice(combos)
-            info = f"I en tidningsartikel presenteras en formel för att beräkna tidsskillnaden <i>t</i> (i minuter) om man kör en viss sträcka <i>s</i> (i km) med två olika hastigheter:<br><br><b>t = (1/v<sub>1</sub> - 1/v<sub>2</sub>) &middot; s &middot; 60</b><br><br>Du brukar köra till jobbet med hastigheten {v1}\xa0km/h, men funderar på hur mycket tid du tjänar på att istället köra {v2}\xa0km/h. Sträckan till jobbet är {s}\xa0km."
+            kombos = [
+                (120, 80, 100),
+                (120, 80, 120),
+                (180, 90, 120),
+                (150, 75, 100),
+                (100, 80, 100),
+                (120, 90, 120),
+                (60, 80, 100),
+                (90, 90, 100),
+                (140, 70, 100),
+            ]
+            stracka, v1, v2 = random.choice(kombos)
+            t1_min = int(round((stracka / v1) * 60))
+            t2_min = int(round((stracka / v2) * 60))
+            sparat = t1_min - t2_min
+            info = f"Du ska köra en sträcka på {stracka}\xa0km på motorvägen."
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Hur många minuter tjänar du på att köra i den snabbare hastigheten?",
-                ratt_svar=t, input_typ="text", svarstyp="int", suffix="min",
-                undertext="Sätt in siffrorna i formeln och räkna. Lös uppgiften med papper och penna."
+                fraga=f"Hur många minuter sparar du om du håller medelfarten {v2}\xa0km/h i stället för {v1}\xa0km/h?",
+                ratt_svar=sparat, input_typ="text", svarstyp="int", suffix="minuter",
+                undertext="Beräkna restiden i minuter för båda hastigheterna och ta skillnaden."
             )
         elif typ == 'area_uttryck':
-            L = random.randint(2, 6) * 10
-            info = f"En bonde ska bygga en rektangulär hage till sina djur. Hagen ska byggas mot en lång, rak ladugårdsvägg, så bonden behöver bara bygga staket på tre av sidorna. Bonden har totalt {L}\xa0meter staket att använda.<br><br>Sidorna som är vinkelräta (går rakt ut) från väggen kallas för <i>x</i>."
-            ratt = f"x({L} - 2x)"
-            alts = [f"${ratt}$", f"$x({L}-x)$", f"$x(2x-{L})$", f"$x(\\frac{{{L}}}{{2}} - x)$"]
-            random.shuffle(alts)
-            return Uppgift(
-                info_box_text=info, info_box_style="blue",
-                fraga="Vilket av följande uttryck beskriver hagens area (i kvadratmeter) beroende på x?",
-                ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
-                undertext="Börja gärna med att rita en figur på papper."
-            )
+            if random.choice([True, False]):
+                diff = random.choice([3, 4, 5, 6, 8])
+                info = f"En rektangel har bredden <i>x</i>\xa0cm. Längden är {diff}\xa0cm längre än bredden."
+                return Uppgift(
+                    info_box_text=info, info_box_style="blue",
+                    fraga="Skriv ett algebraiskt uttryck för rektangelns area i cm².",
+                    ratt_svar=f"x*(x + {diff})", input_typ="text", svarstyp="string_math",
+                    undertext="Använd x som variabel."
+                )
+            else:
+                sida_bort = random.choice([2, 3, 4, 5])
+                info = (
+                    f"Från en kvadratisk plåt med sidan <i>x</i>\xa0cm skär man bort en mindre kvadrat "
+                    f"med sidan {sida_bort}\xa0cm i ett hörn."
+                )
+                return Uppgift(
+                    info_box_text=info, info_box_style="blue",
+                    fraga="Skriv ett algebraiskt uttryck för arean (i cm²) av den plåt som är kvar.",
+                    ratt_svar=f"x**2 - {sida_bort**2}", input_typ="text", svarstyp="string_math",
+                    undertext="Använd x som variabel och ^ för upphöjt till."
+                )
         elif typ == 'medelfart':
-            combos = [(30, 15, 10), (60, 30, 20), (24, 24, 12), (60, 20, 12)]
-            s, v1, v2 = random.choice(combos)
-            tot_s = 2 * s
-            tot_t = (s / v1) + (s / v2)
-            medelfart = int(tot_s / tot_t)
             namn = random.choice(namn_lista)
-            fordon = random.choice(['cyklar', 'kör moped', 'kör elsparkcykel'])
-            info = f"{namn} {fordon} till en ort som ligger {s}\xa0km bort. På ditvägen är medelhastigheten {v1}\xa0km/h. På hemvägen är det motvind och medelhastigheten blir bara {v2}\xa0km/h."
+            kombos = [
+                ("kör bil", 120, 60, 40, 48),
+                ("kör bil", 120, 120, 60, 80),
+                ("kör bil", 90, 90, 45, 60),
+                ("kör moped", 60, 60, 30, 40),
+                ("cyklar", 60, 30, 20, 24),
+                ("cyklar", 30, 15, 10, 12),
+                ("cyklar", 60, 20, 12, 15),
+            ]
+            fardsatt, stracka, v1, v2, medelfart_svar = random.choice(kombos)
+            info = (
+                f"{namn} {fardsatt} en sträcka på {stracka}\xa0km till en kompis och håller medelfarten {v1}\xa0km/h.<br><br>"
+                f"På hemvägen längs exakt samma väg går det långsammare och medelfarten blir {v2}\xa0km/h."
+            )
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Vad är medelhastigheten för HELA resan (dit och hem)?",
-                ratt_svar=medelfart, input_typ="text", svarstyp="int", suffix="km/h",
-                undertext="Tänk på att du måste räkna ut den totala tiden först. Lös gärna med huvudräkning."
+                fraga="Vad blir medelfarten för hela resan tur och retur?",
+                ratt_svar=medelfart_svar, input_typ="text", svarstyp="int", suffix="km/h",
+                undertext="Tips: Räkna ut den totala sträckan och den totala tiden."
             )
         elif typ == 'relativ_procent':
-            namn1, namn2, namn3 = random.sample(namn_lista, 3)
-            combos = [(40, 20, 75), (50, 25, 100), (20, 40, 100), (80, 10, 100), (10, 45, 100)]
-            p_mer, p_mindre, p_svar = random.choice(combos)
-            sak = random.choice(['vinner pengar i ett lotteri', 'får lön för ett sommarjobb', 'säljer jultidningar'])
-            info = f"Tre vänner {sak}.<br><br>&bull; {namn1} får {p_mer}\xa0% <b>mer</b> än {namn2}.<br>&bull; {namn3} får {p_mindre}\xa0% <b>mindre</b> än {namn2}."
+            kombos = [
+                ('höjs', 25, 'sänkas', 20),
+                ('höjs', 100, 'sänkas', 50),
+                ('höjs', 150, 'sänkas', 60),
+                ('sänks', 20, 'höjas', 25),
+                ('sänks', 50, 'höjas', 100),
+                ('sänks', 60, 'höjas', 150),
+            ]
+            riktning1, p1, riktning2, p2 = random.choice(kombos)
+            info = f"Priset på en vara {riktning1} först med {p1}\xa0%."
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga=f"Hur många procent MER får {namn1} jämfört med {namn3}?",
-                ratt_svar=p_svar, input_typ="text", svarstyp="int", suffix="%",
-                undertext="Lös med huvudräkning."
+                fraga=f"Med hur många procent måste det nya priset {riktning2} för att varan ska kosta exakt lika mycket som från början?",
+                ratt_svar=p2, input_typ="text", svarstyp="procent", suffix="%",
+                undertext="Tips: Testa gärna med ett konkret startpris, till exempel 100 kr."
             )
         elif typ == 'valgorenhet':
-            pop_milj = random.choice([5, 10, 20])
-            items = random.choice([50000, 100000, 200000])
-            pris = random.choice([200, 400, 500])
-            effektivitet = random.choice([80, 50])
-            total_items_cost = items * pris
-            total_needed = total_items_cost / (effektivitet / 100.0)
-            per_person = int(total_needed / (pop_milj * 1000000))
-            sak = random.choice(['nödpaket', 'vaccindoser', 'varma filtar'])
-            info = f"I ett land med {pop_milj}\xa0miljoner invånare startas en insamling för att köpa {formatera_kr(items)} {sak}. De kostar {pris}\xa0kr styck.<br><br>På grund av administrativa kostnader går dock bara {effektivitet}\xa0% av de insamlade pengarna till själva inköpen."
+            tot_biljetter = random.choice([200, 300, 400, 500])
+            andel_vuxna = random.choice([40, 50, 60, 70])
+            antal_vuxna = tot_biljetter * andel_vuxna // 100
+            antal_barn = tot_biljetter - antal_vuxna
+            biljett_vuxen = random.choice([100, 120, 150, 200])
+            biljett_barn = random.choice([50, 60, 80])
+            intakt = antal_vuxna * biljett_vuxen + antal_barn * biljett_barn
+            admin_proc = random.choice([10, 15, 20, 25])
+            skanks = int(round(intakt * (1 - admin_proc / 100)))
+            info = (
+                f"En skola ordnar en välgörenhetskonsert. Biljetterna kostar {biljett_vuxen}\xa0kr för vuxna "
+                f"och {biljett_barn}\xa0kr för barn.<br><br>"
+                f"Totalt säljs {tot_biljetter}\xa0biljetter, varav {andel_vuxna}\xa0% är vuxenbiljetter. "
+                f"Av de totala biljettintäkterna går {admin_proc}\xa0% till lokalhyra och resten skänks direkt till välgörenhet."
+            )
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
-                fraga="Hur mycket måste varje invånare i landet i genomsnitt skänka för att målet ska nås?",
-                ratt_svar=per_person, input_typ="text", svarstyp="int", suffix="kr",
-                undertext="Håll koll på nollorna! Lös gärna med papper och penna."
+                fraga="Hur mycket pengar skänks till välgörenhet? (Svara i kr)",
+                ratt_svar=skanks, input_typ="text", svarstyp="int", suffix="kr",
+                undertext="Lös uppgiften steg för steg på papper."
             )
-
-
-# Alias så att både ursprungliga namn och kortare importnamn i __init__.py fungerar
-skapa_problemlosning = skapa_problemlosning_uppgift
-skapa_lan = skapa_lan_uppgift
-skapa_index = skapa_index_uppgift
-skapa_procent = skapa_procent_vs_enheter_uppgift
-skapa_ff = skapa_ff_uppgift
