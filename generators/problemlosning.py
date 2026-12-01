@@ -291,70 +291,267 @@ def skapa_lan_uppgift(niva):
 
 
 def skapa_ff_uppgift(niva):
+    fmt = lambda v: f"{round(v, 4):g}".replace(".", ",")
+
     if niva == 1:
-        typ = random.choice(['berakna_ff', 'nytt_pris', 'hitta_procent'])
+        typ = random.choice([
+            'berakna_ff',
+            'nytt_pris',
+            'hitta_procent',
+            'flera_steg_pris',
+            'flera_steg_total_procent',
+            'flera_steg_baklanges',
+            'samma_ff_varde',
+            'samma_ff_total_procent',
+        ])
+
         if typ == 'berakna_ff':
             riktning = random.choice(['ökar', 'minskar'])
             procent = round(random.uniform(1.5, 80.5), 1) if random.choice([True, False]) else random.randint(5, 80)
+            ff = round(1 + (procent / 100) if riktning == 'ökar' else 1 - (procent / 100), 4)
+            ny_proc = round(100 + procent if riktning == 'ökar' else 100 - procent, 1)
+            tecken = "+" if riktning == 'ökar' else "-"
             return Uppgift(
-                info_box_text=f"Ett pris {riktning} med {f'{procent:g}'.replace('.', ',')}\xa0%.",
+                info_box_text=f"Ett pris {riktning} med {fmt(procent)}\xa0%.",
                 info_box_style="green",
                 fraga="Vad blir förändringsfaktorn? (Svara med decimaltal)",
-                ratt_svar=round(1 + (procent / 100) if riktning == 'ökar' else 1 - (procent / 100), 4),
-                input_typ="text", svarstyp="float"
+                ratt_svar=ff,
+                input_typ="text",
+                svarstyp="float",
+                losningsforslag=f"100\xa0% {tecken} {fmt(procent)}\xa0% = {fmt(ny_proc)}\xa0%. Dela med 100 så får du förändringsfaktorn {fmt(ff)}.",
             )
+
         elif typ == 'hitta_procent':
             riktning = random.choice(['ökar', 'minskar'])
             procent = round(random.uniform(1.5, 95.5), 1) if random.choice([True, False]) else random.randint(5, 95)
-            ff = 1 + (procent / 100) if riktning == 'ökar' else 1 - (procent / 100)
+            ff = round(1 + (procent / 100) if riktning == 'ökar' else 1 - (procent / 100), 4)
+            if riktning == 'ökar':
+                forklaring = f"Förändringsfaktorn {fmt(ff)} är större än 1. ({fmt(ff)} - 1) · 100 = +{fmt(procent)}\xa0%, alltså en ökning med {fmt(procent)}\xa0%."
+            else:
+                forklaring = f"Förändringsfaktorn {fmt(ff)} är mindre än 1. (1 - {fmt(ff)}) · 100 = {fmt(procent)}\xa0%, alltså en sänkning (-{fmt(procent)}\xa0%)."
             return Uppgift(
-                info_box_text=f"En förändringsfaktor är {f'{round(ff, 4):g}'.replace('.', ',')}.",
+                info_box_text=f"En förändringsfaktor är {fmt(ff)}.",
                 info_box_style="green",
                 fraga="Vilken procentuell förändring motsvarar detta? (En sänkning svaras med minus, t.ex. -12,5)",
                 ratt_svar=procent if riktning == 'ökar' else -procent,
-                input_typ="text", svarstyp="procent"
+                input_typ="text",
+                svarstyp="procent",
+                losningsforslag=forklaring,
             )
+
         elif typ == 'nytt_pris':
             startpris = random.choice([100, 200, 250, 400, 500, 800, 1000, 1500])
             riktning = random.choice(['höjs', 'sänks'])
             procent = random.choice([10, 15, 20, 25, 30, 40, 50, 12.5])
-            nytt = int(round(startpris * (1 + procent / 100))) if riktning == 'höjs' else int(round(startpris * (1 - procent / 100)))
+            ff = round(1 + procent / 100, 4) if riktning == 'höjs' else round(1 - procent / 100, 4)
+            nytt = int(round(startpris * ff))
             return Uppgift(
-                info_box_text=f"En vara kostar {startpris}\xa0kr. Priset {riktning} med {f'{procent:g}'.replace('.', ',')}\xa0%.",
+                info_box_text=f"En vara kostar {formatera_kr(startpris)}\xa0kr. Priset {riktning} med {fmt(procent)}\xa0%.",
                 info_box_style="green",
                 fraga="Vad blir det nya priset? (Svara i hela kronor)",
                 ratt_svar=nytt,
-                input_typ="text", svarstyp="int", suffix="kr"
+                input_typ="text",
+                svarstyp="int",
+                suffix="kr",
+                losningsforslag=f"Förändringsfaktorn är {fmt(ff)}. Multiplicera startpriset med förändringsfaktorn: {formatera_kr(startpris)} · {fmt(ff)} = {formatera_kr(nytt)}\xa0kr.",
             )
+
+        elif typ == 'flera_steg_pris':
+            if random.choice([True, False]):
+                startpris = random.choice([400, 500, 600, 800, 1000, 1200, 1500, 2000])
+                p1 = random.choice([10, 20, 25, 30])
+                p2 = random.choice([10, 15, 20])
+                f1 = round(1 - p1 / 100, 4)
+                f2 = round(1 - p2 / 100, 4)
+                slutpris = int(round(startpris * f1 * f2))
+                info = f"En vinterjacka kostar {formatera_kr(startpris)}\xa0kr. På rean sänks priset först med {p1}\xa0%. Som medlem får du sedan ytterligare {p2}\xa0% rabatt på det redan sänkta priset."
+                fraga = "Vad får du betala för jackan? (Svara avrundat till hela kronor)"
+            else:
+                startpris = random.choice([500, 800, 1000, 1200, 1500, 2000, 2500])
+                r1, r2 = random.choice([('höjs', 'sänks'), ('sänks', 'höjs'), ('höjs', 'höjs')])
+                p1 = random.choice([10, 15, 20, 25])
+                p2 = random.choice([10, 15, 20, 25])
+                f1 = round(1 + p1 / 100 if r1 == 'höjs' else 1 - p1 / 100, 4)
+                f2 = round(1 + p2 / 100 if r2 == 'höjs' else 1 - p2 / 100, 4)
+                slutpris = int(round(startpris * f1 * f2))
+                info = f"En vara kostar {formatera_kr(startpris)}\xa0kr. Priset {r1} först med {p1}\xa0% och {r2} därefter med {p2}\xa0%."
+                fraga = "Vad blir det nya priset efter båda ändringarna? (Svara avrundat till hela kronor)"
+
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="green",
+                fraga=fraga,
+                ratt_svar=slutpris,
+                input_typ="text",
+                svarstyp="int",
+                suffix="kr",
+                undertext="Räkna med förändringsfaktorerna i följd.",
+                losningsforslag=f"Förändringsfaktorerna är {fmt(f1)} och {fmt(f2)}. Multiplicera i följd: {formatera_kr(startpris)} · {fmt(f1)} · {fmt(f2)} = {formatera_kr(slutpris)}\xa0kr.",
+            )
+
+        elif typ == 'flera_steg_total_procent':
+            kombinationer = [
+                ('ökar', 25, 'minskar', 20),
+                ('minskar', 20, 'ökar', 25),
+                ('ökar', 20, 'minskar', 20),
+                ('ökar', 10, 'minskar', 10),
+                ('ökar', 20, 'ökar', 10),
+                ('minskar', 20, 'minskar', 10),
+                ('ökar', 50, 'minskar', 20),
+                ('ökar', 25, 'minskar', 40),
+                ('minskar', 20, 'ökar', 50),
+            ]
+            r1, p1, r2, p2 = random.choice(kombinationer)
+            f1 = round(1 + p1 / 100 if r1 == 'ökar' else 1 - p1 / 100, 4)
+            f2 = round(1 + p2 / 100 if r2 == 'ökar' else 1 - p2 / 100, 4)
+            tot_ff = round(f1 * f2, 4)
+            tot_proc = int(round((tot_ff - 1) * 100))
+
+            if tot_proc == 0:
+                tolkning = "det motsvarar 0\xa0% (värdet är tillbaka på startvärdet)."
+            elif tot_proc > 0:
+                tolkning = f"det motsvarar en total ökning med {tot_proc}\xa0%."
+            else:
+                tolkning = f"det motsvarar en total minskning med {abs(tot_proc)}\xa0% (svaras {tot_proc})."
+
+            return Uppgift(
+                info_box_text=f"Värdet på en fond {r1} först med {p1}\xa0% under ett år och {r2} sedan med {p2}\xa0% året efter.",
+                info_box_style="green",
+                fraga="Med hur många procent har värdet förändrats totalt? (Svara med minus om det har minskat, t.ex. -4)",
+                ratt_svar=tot_proc,
+                input_typ="text",
+                svarstyp="procent",
+                undertext="Multiplicera de två förändringsfaktorerna med varandra.",
+                losningsforslag=f"Den sammanlagda förändringsfaktorn är {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}, och {tolkning}",
+            )
+
+        elif typ == 'flera_steg_baklanges':
+            gammalt_pris = random.choice([500, 800, 1000, 1200, 1500, 2000, 2500, 4000, 5000])
+            kombinationer = [
+                ('höjs', 10, 'sänks', 20),
+                ('sänks', 20, 'sänks', 10),
+                ('höjs', 20, 'sänks', 25),
+                ('sänks', 25, 'höjs', 20),
+                ('höjs', 10, 'höjs', 20),
+                ('höjs', 50, 'sänks', 20),
+            ]
+            r1, p1, r2, p2 = random.choice(kombinationer)
+            f1 = round(1 + p1 / 100 if r1 == 'höjs' else 1 - p1 / 100, 4)
+            f2 = round(1 + p2 / 100 if r2 == 'höjs' else 1 - p2 / 100, 4)
+            tot_ff = round(f1 * f2, 4)
+            nytt_pris = int(round(gammalt_pris * tot_ff))
+
+            return Uppgift(
+                info_box_text=f"Efter att priset på en vara {r1} med {p1}\xa0% och därefter {r2} med {p2}\xa0% kostar den nu {formatera_kr(nytt_pris)}\xa0kr.",
+                info_box_style="green",
+                fraga="Vad kostade varan från början? (Svara i hela kronor)",
+                ratt_svar=gammalt_pris,
+                input_typ="text",
+                svarstyp="int",
+                suffix="kr",
+                undertext="Räkna ut den totala förändringsfaktorn och dividera det nya priset med den.",
+                losningsforslag=f"Den sammanlagda förändringsfaktorn är {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}. Dividera det nya priset med förändringsfaktorn: {formatera_kr(nytt_pris)} / {fmt(tot_ff)} = {formatera_kr(gammalt_pris)}\xa0kr.",
+            )
+
+        elif typ == 'samma_ff_varde':
+            if random.choice([True, False]):
+                kapital = random.choice([5000, 10000, 15000, 20000, 25000, 50000])
+                ranta = random.choice([2, 2.5, 3, 3.5, 4, 5])
+                ar = random.choice([3, 4, 5, 6])
+                ff = round(1 + ranta / 100, 4)
+                slutvarde = int(round(kapital * (ff ** ar)))
+                info = f"Du sätter in {formatera_kr(kapital)}\xa0kr på ett sparkonto med {fmt(ranta)}\xa0% årsränta. Du gör inga insättningar eller uttag."
+                fraga = f"Hur mycket pengar finns på kontot efter {ar}\xa0år? (Svara avrundat till hela kronor)"
+                forklaring = f"Förändringsfaktorn varje år är {fmt(ff)}. Efter {ar}\xa0år blir beloppet {formatera_kr(kapital)} · {fmt(ff)}^{ar} ≈ {formatera_kr(slutvarde)}\xa0kr."
+            else:
+                startvarde = random.choice([15000, 20000, 30000, 50000, 80000, 120000])
+                minskning = random.choice([10, 12, 15, 20])
+                ar = random.choice([3, 4, 5])
+                ff = round(1 - minskning / 100, 4)
+                slutvarde = int(round(startvarde * (ff ** ar)))
+                foremal = random.choice(["moped", "begagnad bil", "elcykel", "datorutrustning"])
+                info = f"Du köper en {foremal} för {formatera_kr(startvarde)}\xa0kr. Värdet minskar med i genomsnitt {minskning}\xa0% per år."
+                fraga = f"Vad är värdet efter {ar}\xa0år? (Svara avrundat till hela kronor)"
+                forklaring = f"Förändringsfaktorn varje år är {fmt(ff)}. Efter {ar}\xa0år är värdet {formatera_kr(startvarde)} · {fmt(ff)}^{ar} ≈ {formatera_kr(slutvarde)}\xa0kr."
+
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="green",
+                fraga=fraga,
+                ratt_svar=slutvarde,
+                input_typ="text",
+                svarstyp="int",
+                suffix="kr",
+                undertext="Använd miniräknare och räkna med upprepad förändringsfaktor.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == 'samma_ff_total_procent':
+            if random.choice([True, False]):
+                p = random.choice([2, 2.5, 3, 4, 5, 6, 8, 10])
+                ar = random.choice([3, 4, 5])
+                ff = round(1 + p / 100, 4)
+                tot_ff = ff ** ar
+                tot_proc = round((tot_ff - 1) * 100, 1)
+                info = f"Hyran för en lägenhet höjs med {fmt(p)}\xa0% varje år under {ar}\xa0år."
+                fraga = f"Med hur många procent har hyran ökat totalt under dessa {ar}\xa0år? (Svara med en decimal)"
+                forklaring = f"Förändringsfaktorn är {fmt(ff)} varje år. Efter {ar}\xa0år är den totala förändringsfaktorn {fmt(ff)}^{ar} ≈ {fmt(tot_ff)}, vilket motsvarar en ökning med {fmt(tot_proc)}\xa0%."
+            else:
+                p = random.choice([10, 15, 20, 25])
+                ar = random.choice([3, 4])
+                ff = round(1 - p / 100, 4)
+                tot_ff = ff ** ar
+                tot_proc = round((1 - tot_ff) * 100, 1)
+                info = f"Värdet på en maskin minskar med {p}\xa0% varje år under {ar}\xa0år."
+                fraga = f"Med hur många procent har värdet minskat totalt efter {ar}\xa0år? (Svara med en decimal)"
+                forklaring = f"Förändringsfaktorn är {fmt(ff)} varje år. Efter {ar}\xa0år är den totala förändringsfaktorn {fmt(ff)}^{ar} ≈ {fmt(tot_ff)}, vilket motsvarar en minskning med {fmt(tot_proc)}\xa0%."
+
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="green",
+                fraga=fraga,
+                ratt_svar=tot_proc,
+                input_typ="text",
+                svarstyp="procent",
+                undertext="Beräkna först den totala förändringsfaktorn för hela perioden.",
+                losningsforslag=forklaring,
+            )
+
     else:
         typ = random.choice(['hitta_gammalt', 'upprepad_procent'])
         if typ == 'hitta_gammalt':
             gammalt_pris = random.choice([400, 500, 800, 1000, 1200, 1500, 2000])
             procent = random.choice([10, 20, 25, 30, 40, 50])
             riktning = random.choice(['höjs', 'sänks'])
-            nytt_pris = int(round(gammalt_pris * (1 + procent / 100))) if riktning == 'höjs' else int(round(gammalt_pris * (1 - procent / 100)))
+            ff = round(1 + procent / 100, 4) if riktning == 'höjs' else round(1 - procent / 100, 4)
+            nytt_pris = int(round(gammalt_pris * ff))
             return Uppgift(
-                info_box_text=f"Efter att priset på en vara {riktning} med {procent}\xa0% kostar den nu {nytt_pris}\xa0kr.",
+                info_box_text=f"Efter att priset på en vara {riktning} med {procent}\xa0% kostar den nu {formatera_kr(nytt_pris)}\xa0kr.",
                 info_box_style="green",
                 fraga="Vad kostade varan från början? (Svara i hela kronor)",
                 ratt_svar=gammalt_pris,
-                input_typ="text", svarstyp="int", suffix="kr"
+                input_typ="text",
+                svarstyp="int",
+                suffix="kr",
+                losningsforslag=f"Förändringsfaktorn är {fmt(ff)}. Dividera det nya priset med förändringsfaktorn: {formatera_kr(nytt_pris)} / {fmt(ff)} = {formatera_kr(gammalt_pris)}\xa0kr.",
             )
         elif typ == 'upprepad_procent':
             p1 = random.choice([10, 20, 25, 30])
             p2 = random.choice([10, 20, 25, 30])
             r1 = random.choice(['ökar', 'minskar'])
             r2 = random.choice(['ökar', 'minskar'])
-            f1 = (1 + p1 / 100) if r1 == 'ökar' else (1 - p1 / 100)
-            f2 = (1 + p2 / 100) if r2 == 'ökar' else (1 - p2 / 100)
+            f1 = round((1 + p1 / 100) if r1 == 'ökar' else (1 - p1 / 100), 4)
+            f2 = round((1 + p2 / 100) if r2 == 'ökar' else (1 - p2 / 100), 4)
+            tot_ff = round(f1 * f2, 4)
             return Uppgift(
                 info_box_text=f"Priset på en produkt {r1} först med {p1}\xa0% och {r2} därefter med {p2}\xa0%.",
                 info_box_style="green",
                 fraga="Vad är den totala förändringsfaktorn för båda ändringarna tillsammans? (Svara med decimaltal)",
-                ratt_svar=round(f1 * f2, 4),
-                input_typ="text", svarstyp="float"
+                ratt_svar=tot_ff,
+                input_typ="text",
+                svarstyp="float",
+                losningsforslag=f"Multiplicera de två förändringsfaktorerna med varandra: {fmt(f1)} · {fmt(f2)} = {fmt(tot_ff)}.",
             )
-
 
 def _bygg_indextabell_html(ar_lista, index_lista):
     """Bygger en tydlig indextabell med årtal och indextal."""
