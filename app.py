@@ -24,6 +24,12 @@ st.set_page_config(layout="wide", page_title="Matematikträning Ma1a")
 # --- Specialdesign (CSS) ---
 st.markdown("""
 <style>
+
+[data-testid="stMarkdownContainer"] table td,
+[data-testid="stMarkdownContainer"] table th {
+    color: #111111;
+}
+
 input[type="text"] {
     font-size: 14px !important;
     font-weight: bold !important;
