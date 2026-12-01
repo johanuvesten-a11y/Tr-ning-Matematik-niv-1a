@@ -93,6 +93,13 @@ button[data-testid="stBaseButton-primary"]:hover {
     font-size: 1.35rem !important;
 }
 
+[data-testid="stForm"] div[data-testid="stRadio"] label p {
+    font-size: 18px !important;
+}
+[data-testid="stForm"] div[data-testid="stRadio"] .katex {
+    font-size: 1.25em !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
