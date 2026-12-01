@@ -268,7 +268,14 @@ with col_hoger:
     status = st.session_state.get("svar_status", None)
 
     if rattat and status == "ratt":
-        st.success("✅ Helt rätt! Snyggt jobbat.")
+        if streak > 0 and streak % 10 == 0:
+            st.success(f"🎉 Otroligt! {streak} rätt i rad! Snyggt jobbat.")
+            if st.session_state.get("senast_firad_uid") != uid:
+                st.balloons()
+                st.session_state.senast_firad_uid = uid
+        else:
+            st.success("✅ Helt rätt! Snyggt jobbat.")
+
         if u.losningsforslag:
             visa_infobox(f"💡 Förklaring: {u.losningsforslag}", "blue")
         st.write("")
