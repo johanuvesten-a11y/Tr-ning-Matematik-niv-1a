@@ -135,7 +135,7 @@ def skapa_slump_uppgift(niva):
             return Uppgift(
                 info_box_text="Du kastar en vanlig sexsidig tärning och singlar ett mynt.",
                 info_box_style="pink",
-                fraga=f"Vad är sannolikheten att du får {valt_tarning_event} och {target_mynt}?",
+                fraga=f"Vad är sannolikheten att du får {target_mynt} och {valt_tarning_event} på tärningen?",
                 ratt_svar=tarning_prob * Fraction(1, 2),
                 input_typ="text",
                 svarstyp="fraction",
