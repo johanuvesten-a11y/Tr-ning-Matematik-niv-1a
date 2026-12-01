@@ -37,9 +37,20 @@ input[type="text"] {
 .stAlert p {
     font-size: 18px !important;
 }
+button[kind="primary"],
+button[data-testid="stBaseButton-primary"] {
+    background-color: #0056b3 !important;
+    border-color: #0056b3 !important;
+    color: white !important;
+}
+button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover {
+    background-color: #004494 !important;
+    border-color: #004494 !important;
+    color: white !important;
+}
 </style>
 """, unsafe_allow_html=True)
-
 # ==========================================
 # KATEGORIER, MENYORDNING OCH TITLAR
 # ==========================================
