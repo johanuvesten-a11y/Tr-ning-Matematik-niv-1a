@@ -75,12 +75,12 @@ def skapa_slump_uppgift(niva):
         elif typ == 'flerval_uppstallning':
             A, B = random.randint(3, 7), random.randint(3, 7)
             tot = A + B
-            ratt = f"\\frac{{{A}}}{{{tot}}} \\cdot \\frac{{{A-1}}}{{{tot-1}}}"
+            ratt = f"\\dfrac{{{A}}}{{{tot}}} \\cdot \\dfrac{{{A-1}}}{{{tot-1}}}"
             alt = [
                 ratt,
-                f"\\frac{{{A}}}{{{tot}}} \\cdot \\frac{{{A}}}{{{tot}}}",
-                f"\\frac{{{A}}}{{{tot}}} + \\frac{{{A-1}}}{{{tot-1}}}",
-                f"\\frac{{{A}}}{{{tot}}} \\cdot \\frac{{{A-1}}}{{{tot}}}",
+                f"\\dfrac{{{A}}}{{{tot}}} \\cdot \\dfrac{{{A}}}{{{tot}}}",
+                f"\\dfrac{{{A}}}{{{tot}}} + \\dfrac{{{A-1}}}{{{tot-1}}}",
+                f"\\dfrac{{{A}}}{{{tot}}} \\cdot \\dfrac{{{A-1}}}{{{tot}}}",
             ]
             random.shuffle(alt)
             return Uppgift(
