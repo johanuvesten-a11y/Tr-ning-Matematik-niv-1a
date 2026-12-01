@@ -55,6 +55,44 @@ button[data-testid="stBaseButton-primary"]:hover {
     border-color: #004494 !important;
     color: white !important;
 }
+
+/* Komprimera sidopanelen så att allt syns utan scroll */
+[data-testid="stSidebarHeader"] {
+    height: 2rem !important;
+    padding-top: 0.4rem !important;
+}
+[data-testid="stSidebarUserContent"] {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    margin-top: 0 !important;
+    margin-bottom: 0.35rem !important;
+    padding-top: 0 !important;
+    font-size: 1.05rem !important;
+}
+[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 2px !important;
+}
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    min-height: 0 !important;
+}
+[data-testid="stSidebar"] div[role="radiogroup"] label p {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+}
+[data-testid="stSidebar"] hr {
+    margin-top: 0.45rem !important;
+    margin-bottom: 0.45rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stMetricValue"] {
+    font-size: 1.35rem !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
