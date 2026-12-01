@@ -51,6 +51,7 @@ button[data-testid="stBaseButton-primary"]:hover {
 }
 </style>
 """, unsafe_allow_html=True)
+
 # ==========================================
 # KATEGORIER, MENYORDNING OCH TITLAR
 # ==========================================
@@ -102,6 +103,71 @@ TITLAR = {
     "Problemlösning": "Problemlösning & Lästal",
     "Blandat (Slumpas)": "Blandade uppgifter - Träna på allt!",
 }
+
+
+def visa_langsam_ballongslapp(antal=25):
+    farger = ["#ff4b4b", "#ffa600", "#ffd700", "#28a745", "#007bff", "#9b59b6", "#e83e8c"]
+    ballonger_html = []
+
+    for _ in range(antal):
+        x = random.uniform(2, 95)
+        tid = random.uniform(5.5, 8.5)   # ~Halva farten (sekunder). Höj för ännu långsammare.
+        delay = random.uniform(0, 1.8)
+        storlek = random.randint(36, 54)
+        farg = random.choice(farger)
+        svaj = random.choice([-25, -15, 15, 25])
+
+        ballonger_html.append(
+            f'<div class="egen-ballong" style="'
+            f'left:{x:.1f}%; '
+            f'width:{storlek}px; '
+            f'height:{int(storlek * 1.25)}px; '
+            f'background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), {farg} 60%); '
+            f'animation-duration:{tid:.1f}s; '
+            f'animation-delay:{delay:.2f}s; '
+            f'--svaj:{svaj}px;"></div>'
+        )
+
+    html = """
+    <style>
+    .ballong-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 9999;
+        overflow: hidden;
+    }
+    .egen-ballong {
+        position: absolute;
+        bottom: -100px;
+        border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+        box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.15);
+        animation-name: ballong-stiga;
+        animation-timing-function: ease-in;
+        animation-fill-mode: forwards;
+    }
+    .egen-ballong::after {
+        content: "";
+        position: absolute;
+        bottom: -35px;
+        left: 50%;
+        width: 1.5px;
+        height: 35px;
+        background: rgba(120, 120, 120, 0.5);
+    }
+    @keyframes ballong-stiga {
+        0%   { transform: translateY(0) translateX(0); opacity: 0.95; }
+        50%  { transform: translateY(-65vh) translateX(var(--svaj)); opacity: 0.95; }
+        100% { transform: translateY(-130vh) translateX(0); opacity: 0; }
+    }
+    </style>
+    <div class="ballong-container">
+    """ + "".join(ballonger_html) + "</div>"
+
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def generera_ny_uppgift():
@@ -271,7 +337,7 @@ with col_hoger:
         if streak > 0 and streak % 10 == 0:
             st.success(f"🎉 Otroligt! {streak} rätt i rad! Snyggt jobbat.")
             if st.session_state.get("senast_firad_uid") != uid:
-                st.balloons()
+                visa_langsam_ballongslapp()
                 st.session_state.senast_firad_uid = uid
         else:
             st.success("✅ Helt rätt! Snyggt jobbat.")
