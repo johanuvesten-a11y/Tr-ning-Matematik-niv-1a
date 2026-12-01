@@ -257,10 +257,11 @@ def generera_ny_uppgift():
 # ==========================================
 # MENYSYSTEM (SIDOPANEL)
 # ==========================================
-st.sidebar.title("Välj Träningsläge")
+st.sidebar.subheader("Välj Träningsläge")
 vald_kategori = st.sidebar.radio(
     "Vad vill du träna på?",
     MENY_ORDNING,
+    label_visibility="collapsed",
 )
 
 if "aktuell_kategori" not in st.session_state or st.session_state.aktuell_kategori != vald_kategori:
@@ -270,7 +271,6 @@ if "aktuell_kategori" not in st.session_state or st.session_state.aktuell_katego
     st.rerun()
 
 st.sidebar.divider()
-st.sidebar.subheader("Inställningar")
 if vald_kategori == "Statistik":
     ny_niva = st.sidebar.radio("Välj svårighetsgrad:", [1], horizontal=True, index=0)
 else:
@@ -294,7 +294,6 @@ antal_forsok = st.session_state.get("antal_forsok", 0)
 streak = st.session_state.get("streak", 0)
 col_stat1.metric("Rätt", f"{antal_ratt}/{antal_forsok}")
 col_stat2.metric("Svit", f"{streak} i rad")
-
 
 # ==========================================
 # UNIVERSELL UI-RENDERING
