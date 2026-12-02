@@ -199,13 +199,13 @@ def skapa_problemlosning_uppgift(niva):
             alt1 = f"y = {start}x + {mil_kost}"
             alt2 = f"y = {mil_kost} + x + {start}"
             alt3 = f"y = {mil_kost}x + {start}x"
-            alts = [f"$ratt$", f"$alt1$", f"$alt2$", f"$alt3$"]
+            alts = [f"${ratt}$", f"${alt1}$", f"${alt2}$", f"${alt3}$"]
             random.shuffle(alts)
             info = f"{namn} ska hyra en {fordon}. Startavgiften är {formatera_kr(start)}\xa0kr. Dessutom kostar det {mil_kost}\xa0kr för varje mil hen kör."
             return Uppgift(
                 info_box_text=info, info_box_style="blue",
                 fraga="Vilken formel beskriver den totala kostnaden y kr för x mil som körs?",
-                ratt_svar=f"$ratt$", alternativ=alts, input_typ="radio", svarstyp="string",
+                ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare)."
             )
         elif typ == 'vardeminskning':
@@ -594,12 +594,12 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_vita
-                    alts = [f"$ratt$", r"$\frac{n(n-1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}+1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n-1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}+1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
                         fraga="Vilket uttryck beskriver antalet VITA kuber i figur n?",
-                        ratt_svar=f"$ratt$", alternativ=alts, input_typ="radio", svarstyp="string",
+                        ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                         undertext="Börja gärna med att ställa upp tabellvärden på ett papper."
                     )
             elif fraga_fokus == 'grå':
@@ -612,12 +612,12 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_gra
-                    alts = [f"$ratt$", r"$\frac{n(n+1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}-1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n+1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}-1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
                         fraga="Vilket uttryck beskriver antalet GRÅ kuber i figur n?",
-                        ratt_svar=f"$ratt$", alternativ=alts, input_typ="radio", svarstyp="string",
+                        ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                         undertext="Börja gärna med att ställa upp tabellvärden på ett papper."
                     )
             else:  # totala
@@ -633,12 +633,12 @@ def skapa_problemlosning_uppgift(niva):
                     d1 = r"n^2 + \frac{n(n+1)}{2}"
                     d2 = "n^2 + n - 1"
                     d3 = "2n^2 - n"
-                    alts = [f"$ratt$", f"$d1$", f"$d2$", f"$d3$"]
+                    alts = [f"${ratt}$", f"${d1}$", f"${d2}$", f"${d3}$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
                         fraga="Vilket uttryck beskriver antalet kuber TOTALT i figur n?",
-                        ratt_svar=f"$ratt$", alternativ=alts, input_typ="radio", svarstyp="string",
+                        ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                         undertext="Börja gärna med att räkna ut antalet vita och grå kuber var för sig."
                     )
                 else:  # monster_typ == 2
@@ -646,12 +646,12 @@ def skapa_problemlosning_uppgift(niva):
                     d1 = "(n+1)^2 + (n-1)^2"
                     d2 = "n^2 + n + 1"
                     d3 = "2(n+1)^2"
-                    alts = [f"$ratt$", f"$d1$", f"$d2$", f"$d3$"]
+                    alts = [f"${ratt}$", f"${d1}$", f"${d2}$", f"${d3}$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info, info_box_style="blue", plotly_fig=fig_graf,
                         fraga="Vilket uttryck beskriver antalet kuber TOTALT i figur n?",
-                        ratt_svar=f"$ratt$", alternativ=alts, input_typ="radio", svarstyp="string",
+                        ratt_svar=f"${ratt}$", alternativ=alts, input_typ="radio", svarstyp="string",
                         undertext="Börja gärna med att räkna ut antalet vita och grå kuber var för sig."
                     )
         elif typ == 'pizza_brak':
