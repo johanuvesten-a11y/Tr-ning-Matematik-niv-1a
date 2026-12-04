@@ -416,8 +416,6 @@ def generera_ny_uppgift():
 
     if kat == "Blandat (Slumpas)":
         tillgangliga = list(KATEGORIER.keys())
-        if niva == 2 and "Statistik" in tillgangliga:
-            tillgangliga.remove("Statistik")
         valbar_kat = random.choice(tillgangliga)
         u = KATEGORIER[valbar_kat](niva)
         if u is not None:
@@ -462,15 +460,12 @@ if "aktuell_kategori" not in st.session_state or st.session_state.aktuell_katego
     st.rerun()
 
 st.sidebar.divider()
-if vald_kategori == "Statistik":
-    ny_niva = st.sidebar.radio("Välj svårighetsgrad:", [1], horizontal=True, index=0)
-else:
-    ny_niva = st.sidebar.radio(
-        "Välj svårighetsgrad:",
-        [1, 2],
-        horizontal=True,
-        index=st.session_state.niva - 1,
-    )
+ny_niva = st.sidebar.radio(
+    "Välj svårighetsgrad:",
+    [1, 2],
+    horizontal=True,
+    index=st.session_state.niva - 1,
+)
 
 if ny_niva != st.session_state.niva:
     st.session_state.niva = ny_niva
@@ -632,7 +627,7 @@ with col_hoger:
 
                 if u.suffix:
                     ratt_txt += f"\xa0{u.suffix}"
-                if u.svarstyp == "procent":
+                if u.svarstyp == "procent" and u.suffix != "%":
                     ratt_txt += "\xa0%"
 
                 st.error(f"❌ Tyvärr fel. Rätt svar var:\n\n {ratt_txt}")
