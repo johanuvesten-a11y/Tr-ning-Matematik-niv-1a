@@ -196,8 +196,9 @@ def skapa_alg_uttryck_uppgift(niva):
     if niva == 1:
         typ = random.choice([
             'minus_parentes',
-            'mult_parentes',
+            'term_och_parentes',
             'konstant_parentes',
+            'mult_parentes',
             'faktorisera',
             'forhallande_blanda',
             'forhallande_forenkla',
@@ -275,16 +276,56 @@ def skapa_alg_uttryck_uppgift(niva):
             )
 
         elif typ == 'minus_parentes':
-            c = random.choice([2, 3, 4])
+            a = random.choice([1, 2, 3, 4, 5])
+            c = random.choice([v for v in [2, 3, 4, 5, 6] if v != a])
             B = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
-            alg_uttryck_str = f"x - ({c}x {_tecken(B)})"
-            svar_ratt = formatera_svar(0, 1 - c, -B)
-            d1 = formatera_svar(0, 1 - c, B)
-            d2 = formatera_svar(0, 1 + c, B)
-            d3 = formatera_svar(0, -c, -B)
+            alg_uttryck_str = f"{_x_term(a)} - ({c}x {_tecken(B)})"
+            svar_ratt = formatera_svar(0, a - c, -B)
             forklaring = (
                 f"Minustecknet framför parentesen byter tecken på alla termer inuti: "
-                f"x - {c}x {_tecken(-B)} = {svar_ratt}."
+                f"{_x_term(a)} - {c}x {_tecken(-B)} = {svar_ratt}."
+            )
+            return Uppgift(
+                info_text="Förenkla uttrycket så långt som möjligt:",
+                latex_text=alg_uttryck_str,
+                undertext="Skriv det förenklade uttrycket (t.ex. -x + 2).",
+                fraga="Skriv det förenklade uttrycket:",
+                ratt_svar=svar_ratt,
+                input_typ="text",
+                svarstyp="string_math",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == 'term_och_parentes':
+            a = random.choice([2, 3, 4, 5, 6])
+            c = random.choice([2, 3, 4, 5])
+            op = random.choice(['+', '-'])
+            if op == '-' and a == c:
+                continue
+            B = random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+            alg_uttryck_str = f"{a}x {op} {c}(x {_tecken(B)})"
+            k_x = a + c if op == '+' else a - c
+            konst = c * B if op == '+' else -c * B
+            svar_ratt = formatera_svar(0, k_x, konst)
+            if op == '+':
+                forklaring = (
+                    f"Multiplicera in {c} i parentesen och förenkla: "
+                    f"{a}x + {c}x {_tecken(konst)} = {svar_ratt}."
+                )
+            else:
+                forklaring = (
+                    f"Multiplicera in -{c} i parentesen (tänk på minustecknet): "
+                    f"{a}x - {c}x {_tecken(konst)} = {svar_ratt}."
+                )
+            return Uppgift(
+                info_text="Förenkla uttrycket så långt som möjligt:",
+                latex_text=alg_uttryck_str,
+                undertext="Skriv det förenklade uttrycket (t.ex. 8x - 3).",
+                fraga="Skriv det förenklade uttrycket:",
+                ratt_svar=svar_ratt,
+                input_typ="text",
+                svarstyp="string_math",
+                losningsforslag=forklaring,
             )
 
         elif typ == 'konstant_parentes':
@@ -293,12 +334,19 @@ def skapa_alg_uttryck_uppgift(niva):
             B = random.choice([-4, -3, -2, 2, 3, 4])
             alg_uttryck_str = f"{a}(x {_tecken(A)}) - {c}(x {_tecken(B)})"
             svar_ratt = formatera_svar(0, a - c, a * A - c * B)
-            d1 = formatera_svar(0, a - c, a * A + c * B)
-            d2 = formatera_svar(0, a + c, a * A - c * B)
-            d3 = formatera_svar(0, a - c, A - B)
             forklaring = (
                 f"Multiplicera in i båda parenteserna (tänk på minustecknet framför {c}): "
                 f"{a}x {_tecken(a * A)} - {c}x {_tecken(-c * B)} = {svar_ratt}."
+            )
+            return Uppgift(
+                info_text="Förenkla uttrycket så långt som möjligt:",
+                latex_text=alg_uttryck_str,
+                undertext="Skriv det förenklade uttrycket (t.ex. 2x + 5).",
+                fraga="Skriv det förenklade uttrycket:",
+                ratt_svar=svar_ratt,
+                input_typ="text",
+                svarstyp="string_math",
+                losningsforslag=forklaring,
             )
 
         elif typ == 'mult_parentes':
@@ -307,12 +355,10 @@ def skapa_alg_uttryck_uppgift(niva):
             alg_uttryck_str = f"(x {_tecken(A)})(x {_tecken(B)})"
             svar_ratt = formatera_svar(1, A + B, A * B)
             if A == -B:
-                # Konjugatfall: (x + A)(x - A) = x^2 - A^2
                 d1 = formatera_svar(1, 2 * abs(A), A * B)
                 d2 = formatera_svar(1, -2 * abs(A), A * B)
                 d3 = formatera_svar(1, 0, -A * B)
             elif A == B:
-                # Kvadratfall: (x + A)(x + A) = x^2 + 2Ax + A^2
                 d1 = formatera_svar(1, -2 * A, A * A)
                 d2 = formatera_svar(1, 0, A * A)
                 d3 = formatera_svar(1, 2 * A, -A * A)
@@ -332,10 +378,17 @@ def skapa_alg_uttryck_uppgift(niva):
             op = random.choice(['+', '-'])
             alg_uttryck_str = f"{k * a}x {op} {k * b}"
             svar_ratt = f"{k}({a}x {op} {b})"
-            d1 = f"{a}({k}x {op} {b})"
-            d2 = f"{k}({a}x {op} {k * b})"
-            d3 = f"{k}x({a} {op} {b})"
             forklaring = f"Största gemensamma faktor i {k * a}x och {k * b} är {k}. Bryter du ut {k} får du {svar_ratt}."
+            return Uppgift(
+                info_text="Faktorisera uttrycket så långt som möjligt:",
+                latex_text=alg_uttryck_str,
+                undertext="Bryt ut största gemensamma faktor (t.ex. 3(2x + 5)).",
+                fraga="Skriv det faktoriserade uttrycket:",
+                ratt_svar=svar_ratt,
+                input_typ="text",
+                svarstyp="string_math",
+                losningsforslag=forklaring,
+            )
 
         elif typ == 'forhallande_dela_total':
             A, B = random.randint(2, 7), random.randint(2, 7)
@@ -522,16 +575,23 @@ def skapa_alg_uttryck_uppgift(niva):
             a = random.choice([v for v in [2, 3, 4, 5] if v != c])
             b = random.choice([v for v in range(1, 6) if math.gcd(a, v) == 1])
             var_typ, op = random.choice(['xy', 'x2']), random.choice(['+', '-'])
-            bx_str = "x" if b == 1 else f"{b}x"
             if var_typ == 'xy':
                 alg_uttryck_str = f"{c * a}xy {op} {c * b}x"
                 svar_ratt = f"{c}x({a}y {op} {b})"
-                d1, d2, d3 = f"{a}x({c}y {op} {b})", f"{c}({a}xy {op} {bx_str})", f"{c}xy({a} {op} {b})"
             else:
                 alg_uttryck_str = f"{c * a}x^2 {op} {c * b}x"
                 svar_ratt = f"{c}x({a}x {op} {b})"
-                d1, d2, d3 = f"{a}x({c}x {op} {b})", f"{c}({a}x^2 {op} {bx_str})", f"{c}x^2({a} {op} {b})"
             forklaring = f"Båda termerna har {c}x som största gemensamma faktor. Bryter du ut {c}x får du {svar_ratt}."
+            return Uppgift(
+                info_text="Faktorisera uttrycket så långt som möjligt:",
+                latex_text=alg_uttryck_str,
+                undertext="Bryt ut största gemensamma faktor (t.ex. 3x(2x - 5)).",
+                fraga="Skriv det faktoriserade uttrycket:",
+                ratt_svar=svar_ratt,
+                input_typ="text",
+                svarstyp="string_math",
+                losningsforslag=forklaring,
+            )
 
         elif typ == 'mult_parentes_koeff':
             a, c = random.choice([2, 3, 4]), random.choice([2, 3, 4])
@@ -574,6 +634,7 @@ def skapa_alg_uttryck_uppgift(niva):
 
         if svar_ratt is None or d1 is None or d2 is None or d3 is None:
             continue
+
         svar_ratt_latex = f"${svar_ratt}$"
         alternativ = [svar_ratt_latex, f"${d1}$", f"${d2}$", f"${d3}$"]
         if len(set(alternativ)) == 4:
@@ -581,7 +642,7 @@ def skapa_alg_uttryck_uppgift(niva):
 
     random.shuffle(alternativ)
     return Uppgift(
-        info_text="Förenkla uttrycket:" if typ not in ('faktorisera', 'faktorisera_avancerat') else "Faktorisera uttrycket så långt som möjligt:",
+        info_text="Förenkla uttrycket:",
         latex_text=alg_uttryck_str,
         undertext="Lös gärna på papper och välj ditt svar.",
         fraga="Välj rätt alternativ:",
@@ -591,7 +652,6 @@ def skapa_alg_uttryck_uppgift(niva):
         svarstyp="string",
         losningsforslag=forklaring,
     )
-
 
 # Alias så att både ursprungliga namn och kortare importnamn i __init__.py fungerar
 skapa_alg_uttryck = skapa_alg_uttryck_uppgift
