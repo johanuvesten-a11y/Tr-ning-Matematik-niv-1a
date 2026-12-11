@@ -1,5 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
+import math
 import random
 import plotly.graph_objects as go
 from models import Uppgift
@@ -15,6 +16,26 @@ def _fmt_tal(v):
             s = s.rstrip("0").rstrip(".")
         return s.replace(".", ",")
     return f"{v:g}".replace(".", ",")
+
+
+def _sluta_plotly_monster(fig, hojd=300):
+    fig.update_layout(
+        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, visible=False),
+        yaxis=dict(
+            showgrid=False,
+            zeroline=False,
+            showticklabels=False,
+            visible=False,
+            scaleanchor="x",
+            scaleratio=1,
+        ),
+        showlegend=False,
+        margin=dict(l=10, r=10, t=10, b=10),
+        plot_bgcolor="white",
+        height=hojd,
+        dragmode=False,
+    )
+    return fig
 
 
 def rita_mönster_kuber(max_fig=4, typ=1):
@@ -44,7 +65,6 @@ def rita_mönster_kuber(max_fig=4, typ=1):
                     else:
                         kuber.append((x, y, 0, "grå"))
 
-        # Painter's algorithm: rita lager för lager (z) och bakifrån och framåt (x + y)
         kuber.sort(key=lambda k: (k[2], k[0] + k[1]))
         for x, y, z, farg in kuber:
             u_c = (x - y) + offset_u
@@ -86,7 +106,6 @@ def rita_mönster_kuber(max_fig=4, typ=1):
                     hoverinfo="skip",
                 )
             )
-
         bredd = (n + 1) if typ == 2 else n
         fig.add_trace(
             go.Scatter(
@@ -100,23 +119,335 @@ def rita_mönster_kuber(max_fig=4, typ=1):
         )
         offset_u += (2 * bredd) + 2
 
-    fig.update_layout(
-        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, visible=False),
-        yaxis=dict(
-            showgrid=False,
-            zeroline=False,
-            showticklabels=False,
-            visible=False,
-            scaleanchor="x",
-            scaleratio=1,
-        ),
-        showlegend=False,
-        margin=dict(l=10, r=10, t=10, b=10),
-        plot_bgcolor="white",
-        height=350,
-        dragmode=False,
-    )
-    return fig
+    return _sluta_plotly_monster(fig, hojd=350)
+
+
+def rita_monster_bord_stolar(typ="kvadrat", max_fig=3):
+    """Ritar kvadratiska (2n+2) eller sexkantiga (4n+2) bord med stolar i Plotly."""
+    fig = go.Figure()
+    offset_x = 0.0
+
+    for n in range(1, max_fig + 1):
+        stolar_x = []
+        stolar_y = []
+
+        if typ == "kvadrat":
+            for i in range(n):
+                x0 = offset_x + i
+                fig.add_trace(
+                    go.Scatter(
+                        x=[x0, x0 + 1, x0 + 1, x0, x0],
+                        y=[-0.5, -0.5, 0.5, 0.5, -0.5],
+                        fill="toself",
+                        fillcolor="#D4A373",
+                        mode="lines",
+                        line=dict(color="#5C4033", width=2),
+                        hoverinfo="skip",
+                    )
+                )
+                stolar_x.extend([x0 + 0.5, x0 + 0.5])
+                stolar_y.extend([0.82, -0.82])
+
+            stolar_x.extend([offset_x - 0.32, offset_x + n + 0.32])
+            stolar_y.extend([0.0, 0.0])
+            fig_bredd = float(n)
+            center_x = offset_x + n / 2.0
+            label_y = -1.55
+
+        else:  # sexhorning (spetsig topp, lodräta delade sidor)
+            r = 0.72
+            dx = r * math.sqrt(3)
+            vinklar = [math.radians(a) for a in [30, 90, 150, 210, 270, 330]]
+
+            for i in range(n):
+                cx = offset_x + dx / 2.0 + i * dx
+                vx = [cx + r * math.cos(v) for v in vinklar] + [cx + r * math.cos(vinklar[0])]
+                vy = [r * math.sin(v) for v in vinklar] + [r * math.sin(vinklar[0])]
+                fig.add_trace(
+                    go.Scatter(
+                        x=vx,
+                        y=vy,
+                        fill="toself",
+                        fillcolor="#D4A373",
+                        mode="lines",
+                        line=dict(color="#5C4033", width=2),
+                        hoverinfo="skip",
+                    )
+                )
+                # 4 stolar vid de sneda kanterna per sexhörning
+                dist = r * math.cos(math.radians(30)) + 0.28
+                for ang in [60, 120, 240, 300]:
+                    rad = math.radians(ang)
+                    stolar_x.append(cx + dist * math.cos(rad))
+                    stolar_y.append(dist * math.sin(rad))
+
+            # 2 ändstolar (vänster och höger kortsida)
+            stolar_x.extend([offset_x - 0.28, offset_x + n * dx + 0.28])
+            stolar_y.extend([0.0, 0.0])
+            fig_bredd = n * dx
+            center_x = offset_x + fig_bredd / 2.0
+            label_y = -1.65
+
+        fig.add_trace(
+            go.Scatter(
+                x=stolar_x,
+                y=stolar_y,
+                mode="markers",
+                marker=dict(size=13, color="#2B6CB0", line=dict(color="#1A365D", width=1.5)),
+                hoverinfo="skip",
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=[center_x],
+                y=[label_y],
+                mode="text",
+                text=[f"<b>{n} bord</b>"],
+                textfont=dict(size=15, color="black"),
+                hoverinfo="skip",
+            )
+        )
+        offset_x += fig_bredd + 1.8
+
+    return _sluta_plotly_monster(fig, hojd=260)
+
+
+def rita_monster_armar(typ="kors", max_fig=3):
+    """Ritar Kors- (4n+1), T- (3n+1) eller L-mönster (2n+1) i Plotly."""
+    fig = go.Figure()
+    offset_x = 0.0
+    arm_farg = {"kors": "#4ECDC4", "t": "#5B8FB9", "l": "#6BCB77"}.get(typ, "#4ECDC4")
+
+    for n in range(1, max_fig + 1):
+        rutor = [(0, 0, "#FF6B53")]
+        if typ == "kors":
+            for d in range(1, n + 1):
+                rutor.extend([
+                    (d, 0, arm_farg),
+                    (-d, 0, arm_farg),
+                    (0, d, arm_farg),
+                    (0, -d, arm_farg),
+                ])
+            min_x, max_x, min_y = -n, n, -n
+        elif typ == "t":
+            for d in range(1, n + 1):
+                rutor.extend([
+                    (-d, 0, arm_farg),
+                    (d, 0, arm_farg),
+                    (0, -d, arm_farg),
+                ])
+            min_x, max_x, min_y = -n, n, -n
+        else:  # "l"
+            for d in range(1, n + 1):
+                rutor.extend([
+                    (0, d, arm_farg),
+                    (d, 0, arm_farg),
+                ])
+            min_x, max_x, min_y = 0, n, 0
+
+        shift_x = offset_x - min_x
+        for rx, ry, farg in rutor:
+            x0 = rx + shift_x - 0.5
+            y0 = ry - 0.5
+            fig.add_trace(
+                go.Scatter(
+                    x=[x0, x0 + 1, x0 + 1, x0, x0],
+                    y=[y0, y0, y0 + 1, y0 + 1, y0],
+                    fill="toself",
+                    fillcolor=farg,
+                    mode="lines",
+                    line=dict(color="#2D3748", width=1.5),
+                    hoverinfo="skip",
+                )
+            )
+
+        bredd = max_x - min_x + 1
+        center_x = offset_x + (bredd - 1) / 2.0
+        fig.add_trace(
+            go.Scatter(
+                x=[center_x],
+                y=[min_y - 1.3],
+                mode="text",
+                text=[f"<b>Figur {n}</b>"],
+                textfont=dict(size=15, color="black"),
+                hoverinfo="skip",
+            )
+        )
+        offset_x += bredd + 1.6
+
+    return _sluta_plotly_monster(fig, hojd=300)
+
+
+def rita_monster_stickor(typ="triangel", max_fig=3):
+    """Ritar tändsticksmönster med stickor och röda tändstickshuvuden i Plotly."""
+    fig = go.Figure()
+    offset_x = 0.0
+
+    for n in range(1, max_fig + 1):
+        stickor = []
+        if typ == "triangel":
+            h = math.sqrt(3) / 2.0
+            stickor.append(((0.0, 0.0), (0.5, h)))
+            for k in range(n):
+                if k % 2 == 0:
+                    bx = k / 2.0
+                    stickor.append(((bx, 0.0), (bx + 1.0, 0.0)))
+                    stickor.append(((bx + 0.5, h), (bx + 1.0, 0.0)))
+                else:
+                    tx = (k + 1) / 2.0 - 0.5
+                    stickor.append(((tx, h), (tx + 1.0, h)))
+                    stickor.append(((tx + 0.5, 0.0), (tx + 1.0, h)))
+            bredd = (n + 1) / 2.0
+        elif typ == "kvadrat":
+            stickor.append(((0.0, 0.0), (0.0, 1.0)))
+            for k in range(n):
+                stickor.append(((float(k), 1.0), (float(k + 1), 1.0)))
+                stickor.append(((float(k), 0.0), (float(k + 1), 0.0)))
+                stickor.append(((float(k + 1), 0.0), (float(k + 1), 1.0)))
+            bredd = float(n)
+        elif typ == "hus":
+            stickor.append(((0.0, 0.0), (0.0, 1.0)))
+            for k in range(n):
+                fk = float(k)
+                stickor.append(((fk, 0.0), (fk + 1.0, 0.0)))
+                stickor.append(((fk + 1.0, 0.0), (fk + 1.0, 1.0)))
+                stickor.append(((fk, 1.0), (fk + 0.5, 1.7)))
+                stickor.append(((fk + 0.5, 1.7), (fk + 1.0, 1.0)))
+            bredd = float(n)
+        else:  # "stege"
+            stickor.append(((0.0, 0.0), (0.0, 0.5)))
+            stickor.append(((1.0, 0.0), (1.0, 0.5)))
+            for k in range(n):
+                y0 = 0.5 + k
+                stickor.append(((0.0, y0), (1.0, y0)))
+                stickor.append(((0.0, y0), (0.0, y0 + 1.0)))
+                stickor.append(((1.0, y0), (1.0, y0 + 1.0)))
+            bredd = 1.0
+
+        huvud_x = []
+        huvud_y = []
+        for (x1, y1), (x2, y2) in stickor:
+            sx1, sx2 = x1 + offset_x, x2 + offset_x
+            # Korta in stickan aningen i ändarna så varje sticka syns tydligt
+            mx1 = sx1 + 0.06 * (sx2 - sx1)
+            my1 = y1 + 0.06 * (y2 - y1)
+            mx2 = sx2 - 0.06 * (sx2 - sx1)
+            my2 = y2 - 0.06 * (y2 - y1)
+            fig.add_trace(
+                go.Scatter(
+                    x=[mx1, mx2],
+                    y=[my1, my2],
+                    mode="lines",
+                    line=dict(color="#D99B52", width=5),
+                    hoverinfo="skip",
+                )
+            )
+            huvud_x.append(mx2)
+            huvud_y.append(my2)
+
+        fig.add_trace(
+            go.Scatter(
+                x=huvud_x,
+                y=huvud_y,
+                mode="markers",
+                marker=dict(size=7, color="#D93829"),
+                hoverinfo="skip",
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=[offset_x + bredd / 2.0],
+                y=[-0.75],
+                mode="text",
+                text=[f"<b>Figur {n}</b>"],
+                textfont=dict(size=15, color="black"),
+                hoverinfo="skip",
+            )
+        )
+        offset_x += bredd + 1.2
+
+    return _sluta_plotly_monster(fig, hojd=270)
+
+
+def rita_monster_rutnat(typ="ram", max_fig=3):
+    """Ritar inramad gräsmatta (ram), rektangeltal (rektangel) eller diagonal i kvadrat (diagonal)."""
+    fig = go.Figure()
+    offset_x = 0.0
+
+    for n in range(1, max_fig + 1):
+        if typ == "ram":
+            sida = n + 2
+            for x in range(sida):
+                for y in range(sida):
+                    ar_gras = (1 <= x <= n) and (1 <= y <= n)
+                    farg = "#7BC96F" if ar_gras else "#CBD5E0"
+                    x0 = offset_x + x
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[x0, x0 + 1, x0 + 1, x0, x0],
+                            y=[y, y, y + 1, y + 1, y],
+                            fill="toself",
+                            fillcolor=farg,
+                            mode="lines",
+                            line=dict(color="#2D3748", width=1.5),
+                            hoverinfo="skip",
+                        )
+                    )
+            bredd = float(sida)
+
+        elif typ == "rektangel":
+            kolumner = n + 1
+            rader = n
+            px = []
+            py = []
+            for x in range(kolumner):
+                for y in range(rader):
+                    px.append(offset_x + x + 0.5)
+                    py.append(y + 0.5)
+            fig.add_trace(
+                go.Scatter(
+                    x=px,
+                    y=py,
+                    mode="markers",
+                    marker=dict(size=18, color="#3182CE", line=dict(color="#1A365D", width=1.5)),
+                    hoverinfo="skip",
+                )
+            )
+            bredd = float(kolumner)
+
+        else:  # "diagonal"
+            sida = n
+            for x in range(sida):
+                for y in range(sida):
+                    ar_diag = (x == (sida - 1 - y))
+                    farg = "#4A90D9" if ar_diag else "#FFFFFF"
+                    x0 = offset_x + x
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[x0, x0 + 1, x0 + 1, x0, x0],
+                            y=[y, y, y + 1, y + 1, y],
+                            fill="toself",
+                            fillcolor=farg,
+                            mode="lines",
+                            line=dict(color="#2D3748", width=1.5),
+                            hoverinfo="skip",
+                        )
+                    )
+            bredd = float(sida)
+
+        fig.add_trace(
+            go.Scatter(
+                x=[offset_x + bredd / 2.0],
+                y=[-0.75],
+                mode="text",
+                text=[f"<b>Figur {n}</b>"],
+                textfont=dict(size=15, color="black"),
+                hoverinfo="skip",
+            )
+        )
+        offset_x += bredd + 1.5
+
+    return _sluta_plotly_monster(fig, hojd=290)
 
 
 def skapa_problemlosning_uppgift(niva):
@@ -124,17 +455,169 @@ def skapa_problemlosning_uppgift(niva):
         "Charlie", "Kim", "Ali", "Maja", "Sami", "Robin",
         "Nilo", "Alex", "Noa", "Elsa", "Viktor",
     ]
-
     if niva == 1:
         typ = random.choice([
             "hyra_fordon", "vardeminskning", "pannkakor_proportion", "valuta_omvandling",
             "jamfora_abonnemang", "vattenlackage", "upprepad_procent_rea",
             "enhetsomvandling_regn", "formel_kokpunkt", "enkel_tidszon_resa", "jamforpris",
-            "monster_kuber_1", "lon_och_ob", "steg_genomsnitt", "linjar_vs_exponentiell",
-            "tumregel",
+            "monster_kuber_1", "monster_bord_1", "monster_armar_1", "monster_stickor_1",
+            "monster_ram_1", "monster_rektangel_1",
+            "lon_och_ob", "steg_genomsnitt", "linjar_vs_exponentiell", "tumregel",
         ])
 
-        if typ == "steg_genomsnitt":
+        if typ == "monster_bord_1":
+            bord_typ = random.choice(["kvadrat", "sexhorning"])
+            fig_graf = rita_monster_bord_stolar(bord_typ, max_fig=3)
+            antal_bord = random.randint(6, 12)
+            if bord_typ == "kvadrat":
+                svar = 2 * antal_bord + 2
+                info = (
+                    "Bilden visar hur kvadratiska bord ställs ihop till ett långbord med en stol (blå cirkel) "
+                    "vid varje fri bordskant."
+                )
+                forklaring = (
+                    f"Varje bord har 2 platser (en på vardera långsidan), och dessutom finns 2 platser "
+                    f"på kortsidorna: 2 · {antal_bord} + 2 = {svar} stolar."
+                )
+            else:
+                svar = 4 * antal_bord + 2
+                info = (
+                    "Bilden visar hur sexkantiga bord ställs ihop på rad till ett långbord med en stol (blå cirkel) "
+                    "vid varje fri bordskant."
+                )
+                forklaring = (
+                    f"Varje sexkantigt bord ger 4 platser (två uppe och två nere), plus 2 platser på "
+                    f"ändarna: 4 · {antal_bord} + 2 = {svar} stolar."
+                )
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="blue",
+                plotly_fig=fig_graf,
+                fraga=f"Hur många stolar får plats om man ställer ihop {antal_bord} bord på samma sätt?",
+                ratt_svar=svar,
+                input_typ="text",
+                svarstyp="int",
+                suffix="stolar",
+                undertext="Lös uppgiften med huvudräkning eller på papper.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == "monster_armar_1":
+            arm_typ = random.choice(["kors", "t", "l"])
+            fig_graf = rita_monster_armar(arm_typ, max_fig=3)
+            target_fig = random.randint(5, 9)
+            if arm_typ == "kors":
+                svar = 4 * target_fig + 1
+                info = "Bilden visar ett växande korsmönster byggt av en orange mittruta och fyra gröna armar."
+                forklaring = (
+                    f"I Figur {target_fig} har var och en av de 4 armarna {target_fig} rutor, plus 1 mittruta: "
+                    f"4 · {target_fig} + 1 = {svar} rutor."
+                )
+            elif arm_typ == "t":
+                svar = 3 * target_fig + 1
+                info = "Bilden visar ett växande T-mönster byggt av en orange mittruta och tre blå armar."
+                forklaring = (
+                    f"I Figur {target_fig} har var och en av de 3 armarna {target_fig} rutor, plus 1 mittruta: "
+                    f"3 · {target_fig} + 1 = {svar} rutor."
+                )
+            else:
+                svar = 2 * target_fig + 1
+                info = "Bilden visar ett växande L-mönster byggt av en orange hörnruta och två gröna armar."
+                forklaring = (
+                    f"I Figur {target_fig} har var och en av de 2 armarna {target_fig} rutor, plus 1 hörnruta: "
+                    f"2 · {target_fig} + 1 = {svar} rutor."
+                )
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="blue",
+                plotly_fig=fig_graf,
+                fraga=f"Hur många rutor består Figur {target_fig} av totalt?",
+                ratt_svar=svar,
+                input_typ="text",
+                svarstyp="int",
+                suffix="rutor",
+                undertext="Titta på hur många rutor som tillkommer för varje ny figur.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == "monster_stickor_1":
+            scenarier = [
+                ("triangel", "trianglar i rad", 2, 1),
+                ("kvadrat", "kvadrater i rad", 3, 1),
+                ("hus", "små hus i rad", 4, 1),
+                ("stege", "stegpinnar i en stege", 3, 2),
+            ]
+            stick_typ, form_namn, steg, start = random.choice(scenarier)
+            fig_graf = rita_monster_stickor(stick_typ, max_fig=3)
+            target_fig = random.randint(5, 9)
+            svar = steg * target_fig + start
+            info = f"Bilden visar ett mönster av {form_namn} byggt med tändstickor."
+            forklaring = (
+                f"Figur 1 har {steg + start} stickor och för varje ny figur tillkommer {steg} stickor. "
+                f"I Figur {target_fig} blir det {steg} · {target_fig} + {start} = {svar} tändstickor."
+            )
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="blue",
+                plotly_fig=fig_graf,
+                fraga=f"Hur många tändstickor går det åt till Figur {target_fig}?",
+                ratt_svar=svar,
+                input_typ="text",
+                svarstyp="int",
+                suffix="stickor",
+                undertext="Lös uppgiften med huvudräkning eller på papper.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == "monster_ram_1":
+            fig_graf = rita_monster_rutnat("ram", max_fig=3)
+            target_fig = random.randint(4, 7)
+            svar = 4 * target_fig + 4
+            info = (
+                "Bilden visar en kvadratisk gräsmatta (gröna rutor) som ramas in av en en ruta bred "
+                "bård av stenplattor (grå rutor)."
+            )
+            forklaring = (
+                f"I Figur {target_fig} har gräsmattan sidan {target_fig} rutor. "
+                f"Runt om behövs 4 · {target_fig} = {4 * target_fig} plattor längs sidorna plus 4 hörnplattor, "
+                f"totalt {4 * target_fig} + 4 = {svar} stenplattor."
+            )
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="blue",
+                plotly_fig=fig_graf,
+                fraga=f"Hur många grå stenplattor behövs i Figur {target_fig}?",
+                ratt_svar=svar,
+                input_typ="text",
+                svarstyp="int",
+                suffix="plattor",
+                undertext="Tips: Räkna plattorna längs de fyra sidorna och lägg till hörnen.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == "monster_rektangel_1":
+            fig_graf = rita_monster_rutnat("rektangel", max_fig=3)
+            target_fig = random.randint(5, 8)
+            svar = target_fig * (target_fig + 1)
+            info = "Bilden visar ett prickmönster som bildar växande rektanglar (1×2, 2×3, 3×4, ...)."
+            forklaring = (
+                f"Figur {target_fig} har {target_fig} rader med {target_fig + 1} prickar i varje rad, "
+                f"vilket ger {target_fig} · {target_fig + 1} = {svar} prickar."
+            )
+            return Uppgift(
+                info_box_text=info,
+                info_box_style="blue",
+                plotly_fig=fig_graf,
+                fraga=f"Hur många prickar finns det i Figur {target_fig}?",
+                ratt_svar=svar,
+                input_typ="text",
+                svarstyp="int",
+                suffix="prickar",
+                undertext="Titta på hur många rader och kolumner varje figur har.",
+                losningsforslag=forklaring,
+            )
+
+        elif typ == "steg_genomsnitt":
             namn = random.choice(namn_lista)
             mal_snitt = random.randint(80, 120) * 100
             diff = random.choice([-800, -600, -500, -400, -200, -100, 100, 200])
@@ -164,7 +647,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "linjar_vs_exponentiell":
             linjara = [
                 "En bilhyra kostar 300 kr i grundavgift och 20 kr per mil.",
@@ -189,7 +671,6 @@ def skapa_problemlosning_uppgift(niva):
                 text_B = random.choice(linjara) if typ_B == "linjar" else random.choice(exponentiella)
                 if text_A != text_B:
                     break
-
             info = f"<b>Händelse A:</b> {text_A}<br><br><b>Händelse B:</b> {text_B}"
             if typ_A == "exponentiell" and typ_B == "linjar":
                 ratt = "Bara händelse A"
@@ -199,7 +680,6 @@ def skapa_problemlosning_uppgift(niva):
                 ratt = "Båda händelserna"
             else:
                 ratt = "Ingen av händelserna"
-
             alts = ["Bara händelse A", "Bara händelse B", "Båda händelserna", "Ingen av händelserna"]
             beskriv_A = (
                 "exponentiell (förändras med samma procent/faktor varje steg)"
@@ -226,11 +706,10 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "lon_och_ob":
             namn = random.choice(namn_lista)
             arbetsplats = random.choice(["ett kafé", "en mataffär", "ett lager", "en restaurang"])
-            grundlon = random.randint(50, 75) * 2  # Jämnt heltal 100–150 så att 1,5 * grundlön är exakt heltal
+            grundlon = random.randint(50, 75) * 2
             ob_lon = grundlon * 3 // 2
             vardag_tim = random.randint(10, 20)
             helg_tim = random.randint(5, 12)
@@ -265,7 +744,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften i flera steg på papper (miniräknare är tillåten).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "monster_kuber_1":
             monster_typ = random.choice([1, 2, 3])
             fig_graf = rita_mönster_kuber(4, monster_typ)
@@ -303,7 +781,6 @@ def skapa_problemlosning_uppgift(niva):
                 beskriv_vita = f"Antalet vita kuber i figur n är 1, 3, 6, 10, ... alltså n(n + 1)/2. I Figur {target_fig} blir det {target_fig} · {target_fig + 1} / 2 = {vita}."
                 beskriv_gra = f"Antalet grå kuber i figur n är 0, 1, 3, 6, ... alltså n(n - 1)/2. I Figur {target_fig} blir det {target_fig} · {target_fig - 1} / 2 = {gra}."
                 beskriv_tot = f"Hela figuren bildar en kvadrat med sidan n, alltså n² kuber. I Figur {target_fig} blir det {target_fig}² = {tot}."
-
             if fraga_fokus == "vita":
                 svar = vita
                 fraga = f"Hur många VITA kuber kommer det att finnas i Figur {target_fig}?"
@@ -316,7 +793,6 @@ def skapa_problemlosning_uppgift(niva):
                 svar = tot
                 fraga = f"Hur många kuber kommer det att finnas TOTALT i Figur {target_fig}?"
                 forklaring = beskriv_tot
-
             return Uppgift(
                 info_box_text=info,
                 info_box_style="blue",
@@ -328,7 +804,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften på papper (utan miniräknare). Ett tips är att skriva upp en tabell.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "hyra_fordon":
             namn = random.choice(namn_lista)
             fordon = random.choice(["bil", "minibuss", "skåpbil", "husbil"])
@@ -359,7 +834,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "vardeminskning":
             fordon = random.choice(["bil", "båt", "husvagn", "traktor", "motorcykel"])
             pris = random.randint(15, 60) * 10000
@@ -384,7 +858,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Ange uttrycket med x som variabel och ^ för upphöjt till, utan mellanslag i talen (t.ex. 250000*0,8^x).\nLös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "pannkakor_proportion":
             kombinationer = [
                 (4, 200, 6), (6, 300, 4), (8, 400, 6), (6, 400, 9),
@@ -416,7 +889,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "valuta_omvandling":
             namn1, namn2 = random.sample(namn_lista, 2)
             valuta_kombos = [
@@ -451,7 +923,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "jamforpris":
             vara = random.choice(["lösgodis", "kaffebönor", "naturgodis", "teblad", "brända mandlar"])
             combos = [
@@ -475,7 +946,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "enkel_tidszon_resa":
             resmal_lista = [
                 {"stad": "London", "bas_tim": 2, "bas_min": 30, "tidsskillnad": -1},
@@ -497,7 +967,6 @@ def skapa_problemlosning_uppgift(niva):
             ankomst_lokal_tid = (ankomst_svensk_tid + (destination["tidsskillnad"] * 60)) % (24 * 60)
             ankomst_h = ankomst_lokal_tid // 60
             ankomst_m = ankomst_lokal_tid % 60
-
             avresa_str = f"{avresa_h:02d}:{avresa_m:02d}"
             restid_str = f"{restid_h}h" if restid_m_rest == 0 else f"{restid_h}h {restid_m_rest}min"
             diff_str = f"+{destination['tidsskillnad']}h" if destination["tidsskillnad"] > 0 else f"{destination['tidsskillnad']}h"
@@ -522,7 +991,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Svara med klockslag i formatet HH:MM (till exempel 08:30 eller 15:00). Lös uppgiften med huvudräkning.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "jamfora_abonnemang":
             R_B = random.choice([30, 40, 50])
             R_A = R_B + random.choice([20, 30, 40])
@@ -549,7 +1017,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften på papper (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "vattenlackage":
             start_vol = random.randint(10, 50) * 10
             leak = random.randint(2, 8)
@@ -570,7 +1037,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Använd t som variabel. Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "upprepad_procent_rea":
             rea1, rea2 = random.choice([
                 (20, 10), (20, 20), (20, 25),
@@ -600,7 +1066,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "enhetsomvandling_regn":
             area = random.choice([50, 100, 150, 200, 500])
             regn = random.choice([2, 5, 8, 10, 12, 15])
@@ -624,7 +1089,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Tips: 1 liter är detsamma som 1 kubikdecimeter (dm³). Lös uppgiften med huvudräkning.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "formel_kokpunkt":
             fraga_typ = random.choice(["hitta_t", "hitta_h"])
             if fraga_typ == "hitta_t":
@@ -672,7 +1136,6 @@ def skapa_problemlosning_uppgift(niva):
                     undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                     losningsforslag=forklaring,
                 )
-
         elif typ == "tumregel":
             scenarier = [
                 {
@@ -747,12 +1210,311 @@ def skapa_problemlosning_uppgift(niva):
     else:  # Nivå 2
         typ = random.choice([
             "pizza_brak", "algebraisk_forstaelse", "monster_stickor", "monster_kuber_2",
+            "monster_bord_2", "monster_armar_2", "monster_ram_2",
+            "monster_rektangel_2", "monster_diagonal_2",
             "tolka_uttryck_rabatt", "tidsvinst_hastighet", "area_uttryck", "medelfart",
             "relativ_procent", "valgorenhet", "omvanda_proportioner", "pizza_area",
             "kakla_rum", "handskakningar", "blanda_saft", "bil_vs_elbil",
         ])
 
-        if typ == "bil_vs_elbil":
+        if typ == "monster_bord_2":
+            bord_typ = random.choice(["kvadrat", "sexhorning"])
+            fig_graf = rita_monster_bord_stolar(bord_typ, max_fig=3)
+            steg = 2 if bord_typ == "kvadrat" else 4
+            form_namn = "kvadratiska" if bord_typ == "kvadrat" else "sexkantiga"
+            info = (
+                f"Bilden visar hur {form_namn} bord ställs ihop till ett långbord med en stol (blå cirkel) "
+                "vid varje fri bordskant."
+            )
+            variant = random.choice(["uttryck", "baklanges", "rimlighet"])
+            if variant == "uttryck":
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Skriv ett algebraiskt uttryck för antalet stolar som får plats runt n bord.",
+                    ratt_svar=f"{steg}*n + 2",
+                    input_typ="text",
+                    svarstyp="string_math",
+                    undertext="Använd n som variabel. Lös uppgiften på papper.",
+                    losningsforslag=(
+                        f"Varje nytt bord ger {steg} nya platser och det finns alltid 2 ändplatser, "
+                        f"vilket ger uttrycket {steg}n + 2."
+                    ),
+                )
+            elif variant == "baklanges":
+                n_svar = random.randint(10, 25)
+                personer = steg * n_svar + 2
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Hur många {form_namn} bord måste ställas ihop för att det ska finnas exakt {personer} stolar?",
+                    ratt_svar=n_svar,
+                    input_typ="text",
+                    svarstyp="int",
+                    suffix="bord",
+                    undertext="Ställ upp en ekvation och lös på papper.",
+                    losningsforslag=(
+                        f"Antalet stolar för n bord är {steg}n + 2. "
+                        f"Ekvationen {steg}n + 2 = {personer} ger {steg}n = {personer - 2}, alltså n = {n_svar} bord."
+                    ),
+                )
+            else:  # rimlighet
+                kan_sitta = random.choice([True, False])
+                if kan_sitta:
+                    n_ex = random.randint(12, 22)
+                    antal_stolar = steg * n_ex + 2
+                    ratt = f"Ja, eftersom {steg}n + 2 = {antal_stolar} har heltalslösningen n = {n_ex}"
+                    alt1 = f"Nej, eftersom {antal_stolar} inte är delbart med {steg}"
+                    alt2 = f"Nej, eftersom antalet stolar alltid är ett udda tal"
+                    alt3 = f"Ja, det krävs exakt {antal_stolar // steg} bord"
+                    forklaring = (
+                        f"Ekvationen {steg}n + 2 = {antal_stolar} ger {steg}n = {antal_stolar - 2}, "
+                        f"vilket går jämnt ut och ger n = {n_ex} bord."
+                    )
+                else:
+                    antal_stolar = random.choice([35, 43, 51, 57]) if steg == 2 else random.choice([36, 44, 51, 60])
+                    ratt = f"Nej, eftersom {steg}n + 2 = {antal_stolar} inte ger ett heltal för n"
+                    alt1 = f"Ja, det krävs exakt {antal_stolar // steg} bord"
+                    alt2 = f"Ja, eftersom {antal_stolar} är större än 10"
+                    alt3 = f"Nej, eftersom det högst får plats 30 stolar"
+                    forklaring = (
+                        f"Löser vi {steg}n + 2 = {antal_stolar} får vi {steg}n = {antal_stolar - 2}, "
+                        f"vilket inte är jämnt delbart med {steg}."
+                    )
+                alts = [ratt, alt1, alt2, alt3]
+                random.shuffle(alts)
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Kan man ställa ihop ett antal bord så att det blir exakt {antal_stolar} stolar?",
+                    ratt_svar=ratt,
+                    alternativ=alts,
+                    input_typ="radio",
+                    svarstyp="string",
+                    undertext="Ställ upp formeln för n bord och pröva ekvationen.",
+                    losningsforslag=forklaring,
+                )
+
+        elif typ == "monster_armar_2":
+            arm_typ = random.choice(["kors", "t", "l"])
+            fig_graf = rita_monster_armar(arm_typ, max_fig=3)
+            steg = {"kors": 4, "t": 3, "l": 2}[arm_typ]
+            namn_m = {"kors": "korsmönster", "t": "T-mönster", "l": "L-mönster"}[arm_typ]
+            info = f"Bilden visar ett växande {namn_m} med en orange mittruta och {steg} armar."
+            variant = random.choice(["uttryck", "baklanges", "rimlighet"])
+
+            if variant == "uttryck":
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Skriv ett algebraiskt uttryck för det totala antalet rutor i Figur n.",
+                    ratt_svar=f"{steg}*n + 1",
+                    input_typ="text",
+                    svarstyp="string_math",
+                    undertext="Använd n som variabel. Lös uppgiften på papper.",
+                    losningsforslag=(
+                        f"Varje arm innehåller n rutor och mittrutan är 1 ruta, "
+                        f"vilket ger uttrycket {steg}n + 1."
+                    ),
+                )
+            elif variant == "baklanges":
+                n_svar = random.randint(12, 28)
+                tot_rutor = steg * n_svar + 1
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Vilket figurnummer har den figur som består av exakt {tot_rutor} rutor?",
+                    ratt_svar=n_svar,
+                    input_typ="text",
+                    svarstyp="int",
+                    undertext="Ställ upp en formel för Figur n och lös ekvationen på papper.",
+                    losningsforslag=(
+                        f"Antalet rutor i Figur n är {steg}n + 1. "
+                        f"Ekvationen {steg}n + 1 = {tot_rutor} ger {steg}n = {tot_rutor - 1}, alltså n = {n_svar}."
+                    ),
+                )
+            else:  # rimlighet
+                mojlig = random.choice([True, False])
+                n_ex = random.randint(14, 24)
+                if mojlig:
+                    antal_rutor = steg * n_ex + 1
+                    ratt = f"Ja, det är Figur {n_ex}"
+                    alt1 = f"Nej, eftersom {antal_rutor} inte är delbart med {steg}"
+                    alt2 = f"Ja, det är Figur {n_ex + 1}"
+                    alt3 = f"Nej, mönstret hoppar över talet {antal_rutor}"
+                    forklaring = (
+                        f"Ekvationen {steg}n + 1 = {antal_rutor} ger {steg}n = {antal_rutor - 1}, "
+                        f"vilket ger heltalet n = {n_ex}."
+                    )
+                else:
+                    antal_rutor = steg * n_ex + 2
+                    ratt = f"Nej, eftersom {antal_rutor} - 1 = {antal_rutor - 1} inte är delbart med {steg}"
+                    alt1 = f"Ja, det är Figur {n_ex}"
+                    alt2 = f"Ja, det är Figur {n_ex + 1}"
+                    alt3 = f"Ja, eftersom {antal_rutor} är större än Figur 3"
+                    forklaring = (
+                        f"Om {steg}n + 1 = {antal_rutor} måste {steg}n = {antal_rutor - 1}, "
+                        f"men {antal_rutor - 1} går inte jämnt ut vid division med {steg}."
+                    )
+                alts = [ratt, alt1, alt2, alt3]
+                random.shuffle(alts)
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Finns det någon figur i mönstret som består av exakt {antal_rutor} rutor?",
+                    ratt_svar=ratt,
+                    alternativ=alts,
+                    input_typ="radio",
+                    svarstyp="string",
+                    undertext="Pröva om ekvationen för Figur n ger ett heltal.",
+                    losningsforslag=forklaring,
+                )
+
+        elif typ == "monster_ram_2":
+            fig_graf = rita_monster_rutnat("ram", max_fig=3)
+            info = (
+                "Bilden visar en kvadratisk gräsmatta (gröna rutor) med sidan <i>n</i> som ramas in av "
+                "en en ruta bred bård av stenplattor (grå rutor)."
+            )
+            variant = random.choice(["uttryck", "baklanges", "tolka_uttryck"])
+
+            if variant == "uttryck":
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Skriv ett algebraiskt uttryck för antalet grå stenplattor i Figur n.",
+                    ratt_svar="4*n + 4",
+                    input_typ="text",
+                    svarstyp="string_math",
+                    undertext="Använd n som variabel (t.ex. 4n + 4 eller 4(n + 1)). Lös på papper.",
+                    losningsforslag=(
+                        "Runt gräsmattan ligger n plattor längs vardera av de 4 sidorna plus 4 hörnplattor, "
+                        "vilket ger uttrycket 4n + 4 (eller 4(n + 1))."
+                    ),
+                )
+            elif variant == "baklanges":
+                n_svar = random.randint(8, 22)
+                plattor = 4 * n_svar + 4
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Vilket figurnummer har exakt {plattor} grå stenplattor?",
+                    ratt_svar=n_svar,
+                    input_typ="text",
+                    svarstyp="int",
+                    undertext="Ställ upp en ekvation och lös på papper.",
+                    losningsforslag=(
+                        f"Antalet stenplattor i Figur n är 4n + 4. "
+                        f"Ekvationen 4n + 4 = {plattor} ger 4n = {plattor - 4}, alltså n = {n_svar}."
+                    ),
+                )
+            else:  # tolka_uttryck
+                giltiga = ["4n + 4", "4(n + 1)", "2n + 2(n + 2)", "(n + 2)^2 - n^2"]
+                valda_giltiga = random.sample(giltiga, 3)
+                felaktigt = random.choice(["4(n + 2)", "4n + 2", "2n + 4", "n^2 + 4"])
+                ratt = f"${felaktigt}$"
+                alts = [ratt] + [f"${g}$" for g in valda_giltiga]
+                random.shuffle(alts)
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Vilket av följande uttryck beskriver INTE antalet grå stenplattor i Figur n?",
+                    ratt_svar=ratt,
+                    alternativ=alts,
+                    input_typ="radio",
+                    svarstyp="string",
+                    undertext="Tips: Testa att sätta in n = 1 eller n = 2 i uttrycken och jämför med bilden.",
+                    losningsforslag=(
+                        f"Antalet stenplattor i Figur n ges av 4n + 4 (vilket är samma sak som 4(n + 1), "
+                        f"2n + 2(n + 2) och (n + 2)² - n²). Uttrycket {felaktigt} stämmer däremot inte."
+                    ),
+                )
+
+        elif typ == "monster_rektangel_2":
+            fig_graf = rita_monster_rutnat("rektangel", max_fig=3)
+            info = "Bilden visar ett prickmönster som bildar växande rektanglar (1×2, 2×3, 3×4, ...)."
+            if random.choice([True, False]):
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Skriv ett algebraiskt uttryck för antalet prickar i Figur n.",
+                    ratt_svar="n*(n + 1)",
+                    input_typ="text",
+                    svarstyp="string_math",
+                    undertext="Använd n som variabel (t.ex. n(n + 1) eller n^2 + n). Lös på papper.",
+                    losningsforslag=(
+                        "Figur n består av n rader med (n + 1) prickar i varje rad, "
+                        "vilket ger uttrycket n(n + 1) = n² + n."
+                    ),
+                )
+            else:
+                n_svar = random.randint(6, 12)
+                prickar = n_svar * (n_svar + 1)
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Vilket figurnummer har den figur som består av exakt {prickar} prickar?",
+                    ratt_svar=n_svar,
+                    input_typ="text",
+                    svarstyp="int",
+                    undertext="Fundera på vilka två på varandra följande heltal som har produkten " + str(prickar) + ".",
+                    losningsforslag=(
+                        f"Antalet prickar i Figur n är n(n + 1). "
+                        f"Eftersom {n_svar} · {n_svar + 1} = {prickar} är det Figur {n_svar}."
+                    ),
+                )
+
+        elif typ == "monster_diagonal_2":
+            fig_graf = rita_monster_rutnat("diagonal", max_fig=3)
+            info = (
+                "Bilden visar kvadrater med sidan <i>n</i> där ena diagonalen är blåfärgad och "
+                "övriga rutor är vita."
+            )
+            if random.choice([True, False]):
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga="Skriv ett algebraiskt uttryck för antalet VITA rutor i Figur n.",
+                    ratt_svar="n**2 - n",
+                    input_typ="text",
+                    svarstyp="string_math",
+                    undertext="Använd n som variabel. Tänk på hela kvadraten minus diagonalen.",
+                    losningsforslag=(
+                        "Hela kvadraten består av n² rutor och diagonalen består av n blå rutor. "
+                        "Antalet vita rutor blir därför n² - n."
+                    ),
+                )
+            else:
+                n_svar = random.randint(6, 11)
+                vita = n_svar ** 2 - n_svar
+                return Uppgift(
+                    info_box_text=info,
+                    info_box_style="blue",
+                    plotly_fig=fig_graf,
+                    fraga=f"Vilket figurnummer har den kvadrat som innehåller exakt {vita} VITA rutor?",
+                    ratt_svar=n_svar,
+                    input_typ="text",
+                    svarstyp="int",
+                    undertext="Pröva dig fram med kvadrattalen n² och dra bort n.",
+                    losningsforslag=(
+                        f"Antalet vita rutor är n² - n. "
+                        f"För n = {n_svar} blir det {n_svar}² - {n_svar} = {n_svar ** 2} - {n_svar} = {vita}."
+                    ),
+                )
+
+        elif typ == "bil_vs_elbil":
             namn = random.choice(namn_lista)
             while True:
                 bensin_forbrukning = random.choice([Decimal("0.5"), Decimal("0.6"), Decimal("0.7"), Decimal("0.8")])
@@ -769,7 +1531,6 @@ def skapa_problemlosning_uppgift(niva):
                 if fasta_dec == int(fasta_dec) and int(fasta_dec) % 100 == 0 and 3000 <= int(fasta_dec) <= 18000:
                     fasta_kostnader_el_extra = int(fasta_dec)
                     break
-
             bf_str = f"{bensin_forbrukning:.1f}".replace(".", ",")
             ef_str = f"{el_forbrukning:.1f}".replace(".", ",")
             ep_str = f"{el_pris:.2f}".replace(".", ",")
@@ -798,7 +1559,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Ställ upp en ekvation och lös på papper (miniräknare är tillåten).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "blanda_saft":
             while True:
                 vol1 = random.choice([1, 2, 3])
@@ -812,7 +1572,6 @@ def skapa_problemlosning_uppgift(niva):
                 if socker_total % vol_total == 0:
                     ny_halt = socker_total // vol_total
                     break
-
             s1 = Decimal(vol1 * halt1) / Decimal(100)
             s2 = Decimal(vol2 * halt2) / Decimal(100)
             s_tot = s1 + s2
@@ -837,7 +1596,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Tips: Räkna ut hur mycket rent socker som finns totalt först. Lös på papper.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "handskakningar":
             n = random.randint(6, 12)
             svar = n * (n - 1) // 2
@@ -874,7 +1632,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Börja gärna med att rita upp hur det fungerar för 3 eller 4 personer. Lös på papper.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "kakla_rum":
             giltiga = [
                 (l, b, s)
@@ -910,7 +1667,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Håll tungan rätt i mun när du omvandlar mellan längdenheter och areaenheter! Lös på papper.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "pizza_area":
             d_liten = random.choice([20, 25])
             d_stor = d_liten * 2
@@ -941,7 +1697,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "omvanda_proportioner":
             n_start = random.choice([4, 6])
             dagar_start = random.choice([6, 8, 12])
@@ -974,7 +1729,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften på papper. Tänk på vad som händer med tiden när antalet personer minskar.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "monster_kuber_2":
             monster_typ = random.choice([1, 2, 3])
             fig_graf = rita_mönster_kuber(4, monster_typ)
@@ -1002,7 +1756,6 @@ def skapa_problemlosning_uppgift(niva):
                 formel_tot = "n**2"
                 formel_vita = r"\frac{n(n+1)}{2}"
                 formel_gra = r"\frac{n(n-1)}{2}"
-
             if fraga_fokus == "vita":
                 if monster_typ == 1:
                     return Uppgift(
@@ -1030,7 +1783,7 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_vita
-                    alts = [f"${ratt}$", r"$\frac{n(n-1)}{2}$", r"$\frac{n^2}{2}$", r"$n^2+1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n-1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}+1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info,
@@ -1059,7 +1812,7 @@ def skapa_problemlosning_uppgift(niva):
                     )
                 else:
                     ratt = formel_gra
-                    alts = [f"${ratt}$", r"$\frac{n(n+1)}{2}$", r"$\frac{n^2}{2}$", r"$n^2-1$"]
+                    alts = [f"${ratt}$", r"$\frac{n(n+1)}{2}$", r"$\frac{{n}^{2}}{2}$", r"${n}^{2}-1$"]
                     random.shuffle(alts)
                     return Uppgift(
                         info_box_text=info,
@@ -1124,7 +1877,6 @@ def skapa_problemlosning_uppgift(niva):
                         undertext="Börja gärna med att räkna ut antalet vita och grå kuber var för sig.",
                         losningsforslag="Det finns (n + 1)² vita kuber i bottenlagret och n² grå kuber i övre lagret, totalt (n + 1)² + n².",
                     )
-
         elif typ == "pizza_brak":
             namn1, namn2, namn3 = random.sample(namn_lista, 3)
             kombos = [
@@ -1160,7 +1912,6 @@ def skapa_problemlosning_uppgift(niva):
                     f"Hela pizzan är då {rest_bitar} / ({rest_andel}) = {total_bitar} bitar."
                 ),
             )
-
         elif typ == "algebraisk_forstaelse":
             k = random.choice([8, 10, 12, 15, 18, 20])
             m = random.choice([2, 3, 4, 5])
@@ -1184,20 +1935,20 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Du behöver inte veta vad a och b är var för sig. Lös med huvudräkning.",
                 losningsforslag=forklaring,
             )
-
         elif typ == "monster_stickor":
             scenarier = [
-                ("trianglar i rad", 2, 1),
-                ("kvadrater i rad", 3, 1),
-                ("små hus i rad", 4, 1),
-                ("sexhörningar i rad", 5, 1),
+                ("triangel", "trianglar i rad", 2, 1),
+                ("kvadrat", "kvadrater i rad", 3, 1),
+                ("hus", "små hus i rad", 4, 1),
+                ("stege", "stegpinnar i en stege", 3, 2),
             ]
-            form_namn, steg, start = random.choice(scenarier)
+            stick_typ, form_namn, steg, start = random.choice(scenarier)
+            fig_graf = rita_monster_stickor(stick_typ, max_fig=3)
             f1 = steg * 1 + start
             f2 = steg * 2 + start
             f3 = steg * 3 + start
             info = (
-                f"Ett mönster av {form_namn} byggs med tändstickor.<br><br>"
+                f"Bilden visar ett mönster av {form_namn} byggt med tändstickor.<br><br>"
                 f"&bull; Figur 1 består av {f1}\xa0stickor.<br>"
                 f"&bull; Figur 2 består av {f2}\xa0stickor.<br>"
                 f"&bull; Figur 3 består av {f3}\xa0stickor."
@@ -1208,6 +1959,7 @@ def skapa_problemlosning_uppgift(niva):
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
+                    plotly_fig=fig_graf,
                     fraga=f"Vilket figurnummer har den figur som består av exakt {tot_stickor}\xa0stickor?",
                     ratt_svar=n_svar,
                     input_typ="text",
@@ -1222,6 +1974,7 @@ def skapa_problemlosning_uppgift(niva):
                 return Uppgift(
                     info_box_text=info,
                     info_box_style="blue",
+                    plotly_fig=fig_graf,
                     fraga="Skriv ett algebraiskt uttryck för antalet tändstickor i figur n.",
                     ratt_svar=f"{steg}*n + {start}",
                     input_typ="text",
@@ -1232,7 +1985,6 @@ def skapa_problemlosning_uppgift(niva):
                         f"vilket ger uttrycket {steg}n + {start}."
                     ),
                 )
-
         elif typ == "tolka_uttryck_rabatt":
             rabatt_p = random.choice([15, 20, 25, 30])
             ff = round(1 - rabatt_p / 100, 2)
@@ -1275,7 +2027,6 @@ def skapa_problemlosning_uppgift(niva):
                 undertext="Lös uppgiften med huvudräkning (utan miniräknare).",
                 losningsforslag=forklaring,
             )
-
         elif typ == "tidsvinst_hastighet":
             kombos = [
                 (120, 80, 100, 18),
@@ -1307,7 +2058,6 @@ def skapa_problemlosning_uppgift(niva):
                     f"Tidsvinsten är {tidsvinst} minuter."
                 ),
             )
-
         elif typ == "area_uttryck":
             d = random.choice([3, 4, 5, 6, 8])
             if random.choice([True, False]):
@@ -1338,7 +2088,6 @@ def skapa_problemlosning_uppgift(niva):
                     undertext="Använd x som variabel. Lös på papper.",
                     losningsforslag=f"Bredden är x och längden är {k}x + {d}. Arean blir x({k}x + {d}) = {k}x² + {d}x.",
                 )
-
         elif typ == "medelfart":
             namn = random.choice(namn_lista)
             kombos = [
@@ -1370,7 +2119,6 @@ def skapa_problemlosning_uppgift(niva):
                     f"Total sträcka är {2 * stracka} km på {t1 + t2} h, vilket ger {2 * stracka}/{t1 + t2} = {medel} km/h."
                 ),
             )
-
         elif typ == "relativ_procent":
             kombos = [
                 ("dyrare", 25, "billigare", 20),
@@ -1398,7 +2146,6 @@ def skapa_problemlosning_uppgift(niva):
                     f"ger {abs(pris_a - 100)}/{pris_a} = {p2}\xa0%."
                 ),
             )
-
         elif typ == "valgorenhet":
             tot = random.choice([5000, 8000, 10000, 12000, 15000, 20000])
             omkostnad_proc = random.choice([15, 20, 25, 30])
