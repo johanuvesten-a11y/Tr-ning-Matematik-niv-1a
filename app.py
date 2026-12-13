@@ -422,7 +422,7 @@ def visa_fyrverkeri():
     )
 
 
-def visa_guld_gala(streak_tal=1):
+def visa_guld_gala(streak_tal=50):
     unikt_id = str(time.time())
     html_kod = """
     <!-- __UID__ -->
