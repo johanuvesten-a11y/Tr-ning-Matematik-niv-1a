@@ -145,19 +145,10 @@ def rita_plotly_graf(
     return fig
 
 
-def rita_traddiagram(grenar, farg1, farg2, farg3=None):
-    """
-    Ritar ett träddiagram i två steg.
-    - 2 utfall (farg3=None): lodrätt träd (6 grenar).
-    - 3 utfall (farg3 angiven): liggande träd från vänster till höger (12 grenar)
-      så att sannolikheterna på steg 2 aldrig krockar.
-    """
-    if farg3 is not None:
-        return _rita_traddiagram_3(grenar, farg1, farg2, farg3)
-
+def rita_traddiagram(grenar, farg1, farg2):
     fig = go.Figure()
-    nodes_x = [0.5, 0.25, 0.75, 0.11, 0.39, 0.61, 0.89]
-    nodes_y = [1.0, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0]
+    nodes_x = [0.50, 0.22, 0.78, 0.08, 0.36, 0.64, 0.92]
+    nodes_y = [1.00, 0.52, 0.52, 0.00, 0.00, 0.00, 0.00]
     edges = [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)]
 
     for i, (start, end) in enumerate(edges):
@@ -166,26 +157,23 @@ def rita_traddiagram(grenar, farg1, farg2, farg3=None):
                 x=[nodes_x[start], nodes_x[end]],
                 y=[nodes_y[start], nodes_y[end]],
                 mode="lines",
-                line=dict(color="#222222", width=2),
+                line=dict(color="black", width=2),
                 hoverinfo="skip",
             )
         )
         if i < len(grenar):
-            forskjutning = 0.54 if i < 2 else 0.58
-            # Skjut ut etiketterna en aning på rad 2 för extra luft på små skärmar
-            if i >= 2:
-                xshift = -6 if (i % 2 == 0) else 6
-            else:
-                xshift = 0
+            forskjutning = 0.52
+            ar_vanstergren = (i % 2 == 0)
             fig.add_annotation(
                 x=nodes_x[start] + forskjutning * (nodes_x[end] - nodes_x[start]),
                 y=nodes_y[start] + forskjutning * (nodes_y[end] - nodes_y[start]),
                 text=f"<b>{grenar[i]}</b>",
                 showarrow=False,
-                xshift=xshift,
-                font=dict(size=15, color="red" if grenar[i] == "x" else "#0056b3"),
-                bgcolor="rgba(255, 255, 255, 0.94)",
-                borderpad=3,
+                xanchor="right" if ar_vanstergren else "left",
+                xshift=-6 if ar_vanstergren else 6,
+                font=dict(size=14, color="red" if grenar[i] == "x" else "#0056b3"),
+                bgcolor="rgba(255, 255, 255, 0.85)",
+                borderpad=2,
             )
 
     fig.add_trace(
@@ -193,24 +181,24 @@ def rita_traddiagram(grenar, farg1, farg2, farg3=None):
             x=nodes_x,
             y=nodes_y,
             mode="markers+text",
-            marker=dict(size=46, color="white", line=dict(color="#222222", width=2)),
+            marker=dict(size=42, color="white", line=dict(color="black", width=2)),
             text=[f"<b>{lbl}</b>" for lbl in ["Start", farg1, farg2, farg1, farg2, farg1, farg2]],
             textposition="middle center",
-            textfont=dict(color="black", size=13),
+            textfont=dict(color="black", size=12),
             hoverinfo="skip",
         )
     )
     fig.add_annotation(
-        x=-0.06, y=0.5, text="<b>Dragning 1</b>", showarrow=False,
-        font=dict(size=14, color="gray"), xanchor="right",
+        x=-0.04, y=0.52, text="<b>Dragning<br>1</b>", showarrow=False,
+        font=dict(size=12, color="gray"), xanchor="right",
     )
     fig.add_annotation(
-        x=-0.06, y=0.0, text="<b>Dragning 2</b>", showarrow=False,
-        font=dict(size=14, color="gray"), xanchor="right",
+        x=-0.04, y=0.00, text="<b>Dragning<br>2</b>", showarrow=False,
+        font=dict(size=12, color="gray"), xanchor="right",
     )
     fig.update_layout(
-        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-0.38, 1.06], fixedrange=True),
-        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-0.2, 1.15], fixedrange=True),
+        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-0.28, 1.08], fixedrange=True),
+        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-0.18, 1.15], fixedrange=True),
         margin=dict(l=10, r=10, t=10, b=10),
         height=400,
         plot_bgcolor="white",
@@ -219,7 +207,6 @@ def rita_traddiagram(grenar, farg1, farg2, farg3=None):
         dragmode=False,
     )
     return fig
-
 
 def _rita_traddiagram_3(grenar, farg1, farg2, farg3):
     """Liggande 3-grenars träddiagram (Start -> 3 utfall -> 9 utfall) utan överlapp."""
