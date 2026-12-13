@@ -865,7 +865,7 @@ with col_hoger:
     status = st.session_state.get("svar_status", None)
 
     if rattat and status == "ratt":
-        if streak > 0 and streak % 1 == 0:
+        if streak > 0 and streak % 50 == 0:
             st.success(f"🏆 LEGENDARISKT! {streak} rätt i rad! Du har låst upp Guldläget!")
             if st.session_state.get("senast_firad_uid") != uid:
                 visa_guld_gala(streak)
