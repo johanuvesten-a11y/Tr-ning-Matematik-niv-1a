@@ -24,7 +24,7 @@ from generators import (
 st.set_page_config(layout="wide", page_title="Matematikträning Ma1a")
 
 # Lås upp Guldläget permanent för resten av passet vid 50 rätt i rad
-if st.session_state.get("streak", 0) >= 50:
+if st.session_state.get("streak", 0) >= 1:
     st.session_state.guldlage = True
 guldlage_aktivt = st.session_state.get("guldlage", False)
 
