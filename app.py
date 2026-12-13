@@ -23,15 +23,18 @@ from generators import (
 # --- Ställ in sidans layout till bred ---
 st.set_page_config(layout="wide", page_title="Matematikträning Ma1a")
 
+# Lås upp Guldläget permanent för resten av passet vid 50 rätt i rad
+if st.session_state.get("streak", 0) >= 50:
+    st.session_state.guldlage = True
+guldlage_aktivt = st.session_state.get("guldlage", False)
+
 # --- Specialdesign (CSS) ---
 st.markdown("""
 <style>
-
 [data-testid="stMarkdownContainer"] table td,
 [data-testid="stMarkdownContainer"] table th {
     color: #111111;
 }
-
 input[type="text"] {
     font-size: 14px !important;
     font-weight: bold !important;
@@ -57,7 +60,6 @@ button[data-testid="stBaseButton-primary"]:hover {
     border-color: #004494 !important;
     color: white !important;
 }
-
 /* Komprimera sidopanelen så att allt syns utan scroll */
 [data-testid="stSidebarHeader"] {
     height: 2rem !important;
@@ -94,7 +96,6 @@ button[data-testid="stBaseButton-primary"]:hover {
 [data-testid="stSidebar"] [data-testid="stMetricValue"] {
     font-size: 1.35rem !important;
 }
-
 [data-testid="stForm"] div[data-testid="stRadio"] div[role="radiogroup"] {
     gap: 14px !important;
 }
@@ -112,6 +113,50 @@ button[data-testid="stBaseButton-primary"]:hover {
 }
 </style>
 """, unsafe_allow_html=True)
+
+# Extra CSS när Guldläget är upplåst (50+ rätt i rad under passet)
+if guldlage_aktivt:
+    st.markdown("""
+    <style>
+    @keyframes gold-shimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+    }
+    button[kind="primary"],
+    button[data-testid="stBaseButton-primary"] {
+        background: linear-gradient(110deg, #b8860b 0%, #f5d061 35%, #fff0a8 50%, #d4af37 70%, #b8860b 100%) !important;
+        background-size: 200% auto !important;
+        animation: gold-shimmer 3.5s linear infinite !important;
+        border: 1.5px solid #9a6f04 !important;
+        color: #2b1d00 !important;
+        font-weight: 800 !important;
+        box-shadow: 0 4px 14px rgba(212, 175, 55, 0.45) !important;
+    }
+    button[kind="primary"]:hover,
+    button[data-testid="stBaseButton-primary"]:hover {
+        filter: brightness(1.06) !important;
+        box-shadow: 0 6px 18px rgba(212, 175, 55, 0.65) !important;
+        color: #2b1d00 !important;
+    }
+    .gold-master-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        margin-bottom: 6px;
+        border-radius: 999px;
+        background: linear-gradient(110deg, #c79810 0%, #ffe680 45%, #d4af37 75%, #c79810 100%);
+        background-size: 200% auto;
+        animation: gold-shimmer 4s linear infinite;
+        color: #3a2600;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.4px;
+        border: 1.5px solid #9e7304;
+        box-shadow: 0 3px 12px rgba(212, 175, 55, 0.4);
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
 # ==========================================
 # KATEGORIER, MENYORDNING OCH TITLAR
@@ -169,7 +214,6 @@ TITLAR = {
 def visa_langsam_ballongslapp(antal=25):
     farger = ["#ff4b4b", "#ffa600", "#ffd700", "#28a745", "#007bff", "#9b59b6", "#e83e8c"]
     ballonger_html = []
-
     for _ in range(antal):
         x = random.uniform(2, 95)
         tid = random.uniform(5.5, 8.5)   # ~Halva farten (sekunder). Höj för ännu långsammare.
@@ -177,7 +221,6 @@ def visa_langsam_ballongslapp(antal=25):
         storlek = random.randint(36, 54)
         farg = random.choice(farger)
         svaj = random.choice([-25, -15, 15, 25])
-
         ballonger_html.append(
             f'<div class="egen-ballong" style="'
             f'left:{x:.1f}%; '
@@ -188,7 +231,6 @@ def visa_langsam_ballongslapp(antal=25):
             f'animation-delay:{delay:.2f}s; '
             f'--svaj:{svaj}px;"></div>'
         )
-
     html = """
     <style>
     .ballong-container {
@@ -227,7 +269,6 @@ def visa_langsam_ballongslapp(antal=25):
     </style>
     <div class="ballong-container">
     """ + "".join(ballonger_html) + "</div>"
-
     st.markdown(html, unsafe_allow_html=True)
 
 
@@ -246,10 +287,8 @@ def visa_fyrverkeri():
                 win = window;
                 doc = document;
             }}
-
             const old = doc.getElementById("st-fireworks-canvas");
             if (old) old.remove();
-
             const canvas = doc.createElement("canvas");
             canvas.id = "st-fireworks-canvas";
             canvas.style.position = "fixed";
@@ -260,7 +299,6 @@ def visa_fyrverkeri():
             canvas.style.pointerEvents = "none";
             canvas.style.zIndex = "999999";
             doc.body.appendChild(canvas);
-
             const ctx = canvas.getContext("2d");
             const resize = () => {{
                 canvas.width = win.innerWidth;
@@ -268,16 +306,12 @@ def visa_fyrverkeri():
             }};
             resize();
             win.addEventListener("resize", resize);
-
-            // Starka färger som syns bra på både ljust och mörkt tema
             const colors = [
                 "#ff1744", "#ffab00", "#00b0ff", "#d500f9",
                 "#00c853", "#ff6d00", "#ff4081", "#651fff"
             ];
-
             const rockets = [];
             const particles = [];
-
             function spawnRocket() {{
                 const x = canvas.width * (0.10 + Math.random() * 0.80);
                 const targetY = canvas.height * (0.12 + Math.random() * 0.42);
@@ -293,7 +327,6 @@ def visa_fyrverkeri():
                     color: color
                 }});
             }}
-
             function explode(x, y, mainColor) {{
                 const count = 80 + Math.floor(Math.random() * 35);
                 const secondColor = colors[Math.floor(Math.random() * colors.length)];
@@ -314,25 +347,17 @@ def visa_fyrverkeri():
                     }});
                 }}
             }}
-
-            // Skjut en inledande salva direkt
             for (let i = 0; i < 4; i++) spawnRocket();
-
             const startTime = win.performance.now();
             let lastLaunch = startTime;
-
             function animate(now) {{
                 const elapsed = now - startTime;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                // Skjut nya raketer under 4 sekunder
                 if (elapsed < 4000 && now - lastLaunch > 180) {{
                     spawnRocket();
                     if (Math.random() < 0.4) spawnRocket();
                     lastLaunch = now;
                 }}
-
-                // Uppdatera raketer på väg upp
                 for (let i = rockets.length - 1; i >= 0; i--) {{
                     const r = rockets[i];
                     r.px = r.x;
@@ -340,7 +365,6 @@ def visa_fyrverkeri():
                     r.x += r.vx;
                     r.y += r.vy;
                     r.vy += 0.14;
-
                     ctx.save();
                     ctx.shadowColor = r.color;
                     ctx.shadowBlur = 8;
@@ -352,14 +376,11 @@ def visa_fyrverkeri():
                     ctx.lineCap = "round";
                     ctx.stroke();
                     ctx.restore();
-
                     if (r.y <= r.targetY || r.vy >= 0) {{
                         explode(r.x, r.y, r.color);
                         rockets.splice(i, 1);
                     }}
                 }}
-
-                // Uppdatera gnistor
                 for (let i = particles.length - 1; i >= 0; i--) {{
                     const p = particles[i];
                     p.px = p.x;
@@ -369,12 +390,10 @@ def visa_fyrverkeri():
                     p.vx *= 0.97;
                     p.vy = p.vy * 0.97 + 0.075;
                     p.alpha -= p.decay;
-
                     if (p.alpha <= 0) {{
                         particles.splice(i, 1);
                         continue;
                     }}
-
                     ctx.save();
                     ctx.globalAlpha = p.alpha;
                     ctx.shadowColor = p.color;
@@ -388,7 +407,6 @@ def visa_fyrverkeri():
                     ctx.stroke();
                     ctx.restore();
                 }}
-
                 if (elapsed < 7500 && (elapsed < 4000 || rockets.length > 0 || particles.length > 0)) {{
                     win.requestAnimationFrame(animate);
                 }} else {{
@@ -396,7 +414,6 @@ def visa_fyrverkeri():
                     canvas.remove();
                 }}
             }}
-
             win.requestAnimationFrame(animate);
         }})();
         </script>
@@ -405,22 +422,313 @@ def visa_fyrverkeri():
     )
 
 
+def visa_guld_gala(streak_tal=50):
+    unikt_id = str(time.time())
+    html_kod = """
+    <!-- __UID__ -->
+    <script>
+    (function() {
+        let win, doc;
+        try {
+            win = window.parent;
+            doc = window.parent.document;
+        } catch (e) {
+            win = window;
+            doc = document;
+        }
+
+        const oldOverlay = doc.getElementById("st-gala-overlay");
+        if (oldOverlay) oldOverlay.remove();
+        const oldStyle = doc.getElementById("st-gala-style");
+        if (oldStyle) oldStyle.remove();
+
+        const style = doc.createElement("style");
+        style.id = "st-gala-style";
+        style.textContent = `
+            #st-gala-overlay {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 999999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: radial-gradient(circle at center, rgba(20, 14, 0, 0.25) 0%, rgba(10, 10, 22, 0.58) 100%);
+                opacity: 0;
+                transition: opacity 0.45s ease;
+            }
+            #st-gala-canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+            }
+            .st-gala-card {
+                position: relative;
+                z-index: 2;
+                text-align: center;
+                padding: 28px 46px;
+                border-radius: 26px;
+                background: linear-gradient(145deg, rgba(26, 20, 8, 0.92), rgba(46, 33, 6, 0.94));
+                border: 3px solid #f5d061;
+                box-shadow: 0 0 45px rgba(255, 215, 0, 0.55), 0 18px 40px rgba(0, 0, 0, 0.45);
+                animation: st-gala-pop 0.75s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+            }
+            .st-gala-trophy {
+                font-size: 92px;
+                line-height: 1.05;
+                filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.85));
+                animation: st-gala-float 1.8s ease-in-out infinite;
+            }
+            .st-gala-title {
+                margin-top: 8px;
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 42px;
+                font-weight: 900;
+                letter-spacing: 1.5px;
+                background: linear-gradient(110deg, #ffd700 0%, #fff7cc 40%, #ffb700 70%, #ffd700 100%);
+                background-size: 200% auto;
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                animation: st-gala-shine 2.2s linear infinite;
+            }
+            .st-gala-sub {
+                margin-top: 6px;
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 18px;
+                font-weight: 700;
+                letter-spacing: 2px;
+                color: #fff1b8;
+                text-transform: uppercase;
+            }
+            @keyframes st-gala-pop {
+                0%   { transform: scale(0.3) translateY(40px); opacity: 0; }
+                70%  { transform: scale(1.07) translateY(-6px); opacity: 1; }
+                100% { transform: scale(1) translateY(0); opacity: 1; }
+            }
+            @keyframes st-gala-float {
+                0%, 100% { transform: translateY(0) rotate(-3deg); }
+                50%      { transform: translateY(-10px) rotate(3deg); }
+            }
+            @keyframes st-gala-shine {
+                0%   { background-position: 0% center; }
+                100% { background-position: 200% center; }
+            }
+        `;
+        doc.head.appendChild(style);
+
+        const overlay = doc.createElement("div");
+        overlay.id = "st-gala-overlay";
+
+        const canvas = doc.createElement("canvas");
+        canvas.id = "st-gala-canvas";
+        overlay.appendChild(canvas);
+
+        const card = doc.createElement("div");
+        card.className = "st-gala-card";
+        card.innerHTML = `
+            <div class="st-gala-trophy">🏆</div>
+            <div class="st-gala-title">__STREAK__ I RAD!</div>
+            <div class="st-gala-sub">Legendarisk &bull; Guldläge upplåst</div>
+        `;
+        overlay.appendChild(card);
+        doc.body.appendChild(overlay);
+
+        win.requestAnimationFrame(() => {
+            overlay.style.opacity = "1";
+        });
+
+        const ctx = canvas.getContext("2d");
+        const resize = () => {
+            canvas.width = win.innerWidth;
+            canvas.height = win.innerHeight;
+        };
+        resize();
+        win.addEventListener("resize", resize);
+
+        const confettiColors = [
+            "#ffd700", "#fff0a8", "#ffab00", "#ff1744",
+            "#00b0ff", "#00e676", "#d500f9", "#ffffff"
+        ];
+        const mathSymbols = ["★", "✦", "π", "∞", "Σ", "√x", "x²", "%"];
+        const confetti = [];
+        const goldRain = [];
+
+        function fireCannons() {
+            const perSide = 75;
+            for (let side = 0; side < 2; side++) {
+                const startX = side === 0 ? 0 : canvas.width;
+                const startY = canvas.height;
+                for (let i = 0; i < perSide; i++) {
+                    const baseAngle = side === 0 ? -Math.PI * 0.32 : -Math.PI * 0.68;
+                    const angle = baseAngle + (Math.random() - 0.5) * 0.58;
+                    const speed = 13 + Math.random() * 14;
+                    confetti.push({
+                        x: startX,
+                        y: startY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        w: 7 + Math.random() * 7,
+                        h: 4 + Math.random() * 6,
+                        rot: Math.random() * Math.PI * 2,
+                        vrot: (Math.random() - 0.5) * 0.25,
+                        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                        alpha: 1
+                    });
+                }
+            }
+        }
+
+        function spawnGoldSymbol(startRandomY) {
+            goldRain.push({
+                x: Math.random() * canvas.width,
+                y: startRandomY ? Math.random() * canvas.height * 0.6 - 40 : -30,
+                vy: 1.8 + Math.random() * 2.8,
+                swayAmp: 0.6 + Math.random() * 1.4,
+                swayPhase: Math.random() * Math.PI * 2,
+                size: 18 + Math.random() * 20,
+                rot: (Math.random() - 0.5) * 0.5,
+                vrot: (Math.random() - 0.5) * 0.03,
+                sym: mathSymbols[Math.floor(Math.random() * mathSymbols.length)],
+                alpha: 0.85 + Math.random() * 0.15
+            });
+        }
+
+        function drawSpotlight(originX, originY, angle, widthRad, length) {
+            ctx.save();
+            ctx.translate(originX, originY);
+            ctx.rotate(angle);
+            const grad = ctx.createLinearGradient(0, 0, length, 0);
+            grad.addColorStop(0, "rgba(255, 224, 110, 0.26)");
+            grad.addColorStop(0.6, "rgba(255, 215, 0, 0.09)");
+            grad.addColorStop(1, "rgba(255, 215, 0, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(length, -Math.tan(widthRad) * length);
+            ctx.lineTo(length, Math.tan(widthRad) * length);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        for (let i = 0; i < 48; i++) spawnGoldSymbol(true);
+        fireCannons();
+
+        const startTime = win.performance.now();
+        let wave2Fired = false;
+        let wave3Fired = false;
+        let fadingOut = false;
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Svepande galastrålkastare från båda nedre hörnen
+            const diag = Math.hypot(canvas.width, canvas.height) * 1.15;
+            const leftAngle = -0.82 + Math.sin(elapsed * 0.0014) * 0.36;
+            const rightAngle = -Math.PI + 0.82 - Math.sin(elapsed * 0.0014 + 0.8) * 0.36;
+            drawSpotlight(0, canvas.height, leftAngle, 0.14, diag);
+            drawSpotlight(canvas.width, canvas.height, rightAngle, 0.14, diag);
+
+            if (!wave2Fired && elapsed > 1100) {
+                fireCannons();
+                wave2Fired = true;
+            }
+            if (!wave3Fired && elapsed > 2300) {
+                fireCannons();
+                wave3Fired = true;
+            }
+            if (elapsed < 4800 && Math.random() < 0.45) {
+                spawnGoldSymbol(false);
+            }
+
+            // Guldregn med stjärnor och mattesymboler
+            for (let i = goldRain.length - 1; i >= 0; i--) {
+                const g = goldRain[i];
+                g.y += g.vy;
+                g.x += Math.sin(elapsed * 0.003 + g.swayPhase) * g.swayAmp;
+                g.rot += g.vrot;
+                if (g.y > canvas.height + 50) {
+                    goldRain.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.translate(g.x, g.y);
+                ctx.rotate(g.rot);
+                ctx.globalAlpha = g.alpha;
+                ctx.font = "bold " + Math.round(g.size) + "px system-ui, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.shadowColor = "rgba(255, 215, 0, 0.9)";
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = "#ffe066";
+                ctx.fillText(g.sym, 0, 0);
+                ctx.restore();
+            }
+
+            // Konfettikanoner
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vx *= 0.985;
+                c.vy = c.vy * 0.985 + 0.24;
+                c.rot += c.vrot;
+                if (elapsed > 4500) {
+                    c.alpha -= 0.015;
+                }
+                if (c.y > canvas.height + 40 || c.alpha <= 0) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.rotate(c.rot);
+                ctx.globalAlpha = Math.max(0, c.alpha);
+                ctx.fillStyle = c.color;
+                ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                ctx.restore();
+            }
+
+            if (!fadingOut && elapsed > 5600) {
+                fadingOut = true;
+                overlay.style.transition = "opacity 1.1s ease";
+                overlay.style.opacity = "0";
+            }
+
+            if (elapsed < 6900) {
+                win.requestAnimationFrame(animate);
+            } else {
+                win.removeEventListener("resize", resize);
+                overlay.remove();
+                style.remove();
+            }
+        }
+        win.requestAnimationFrame(animate);
+    })();
+    </script>
+    """
+    html_kod = html_kod.replace("__UID__", unikt_id).replace("__STREAK__", str(streak_tal))
+    components.html(html_kod, height=0)
+
+
 def generera_ny_uppgift():
     st.session_state.rattat = False
     st.session_state.svar_status = None
     st.session_state.poang_raknad = False
     st.session_state.uppgift_id = st.session_state.get("uppgift_id", 0) + 1
-
     kat = st.session_state.aktuell_kategori
     niva = st.session_state.niva
-
     if kat == "Blandat (Slumpas)":
         tillgangliga = list(KATEGORIER.keys())
         valbar_kat = random.choice(tillgangliga)
         u = KATEGORIER[valbar_kat](niva)
         if u is not None:
             u.visnings_kategori = valbar_kat
-
     elif kat == "Träning till halvkursprov":
         halvkursprov_kategorier = [
             "Algebra",
@@ -434,12 +742,10 @@ def generera_ny_uppgift():
         u = KATEGORIER[valbar_kat](niva)
         if u is not None:
             u.visnings_kategori = valbar_kat
-
     else:
         u = KATEGORIER[kat](niva)
         if u is not None:
             u.visnings_kategori = kat
-
     st.session_state.aktiv_uppgift = u
 
 
@@ -452,7 +758,6 @@ vald_kategori = st.sidebar.radio(
     MENY_ORDNING,
     label_visibility="collapsed",
 )
-
 if "aktuell_kategori" not in st.session_state or st.session_state.aktuell_kategori != vald_kategori:
     st.session_state.aktuell_kategori = vald_kategori
     st.session_state.niva = 1
@@ -466,7 +771,6 @@ ny_niva = st.sidebar.radio(
     horizontal=True,
     index=st.session_state.niva - 1,
 )
-
 if ny_niva != st.session_state.niva:
     st.session_state.niva = ny_niva
     generera_ny_uppgift()
@@ -479,12 +783,18 @@ antal_ratt = st.session_state.get("antal_ratt", 0)
 antal_forsok = st.session_state.get("antal_forsok", 0)
 streak = st.session_state.get("streak", 0)
 col_stat1.metric("Rätt", f"{antal_ratt}/{antal_forsok}")
-col_stat2.metric("Svit", f"{streak} i rad")
+svit_text = f"👑 {streak} i rad" if guldlage_aktivt else f"{streak} i rad"
+col_stat2.metric("Svit", svit_text)
 
 # ==========================================
 # UNIVERSELL UI-RENDERING
 # ==========================================
 u: Uppgift = st.session_state.get("aktiv_uppgift")
+if guldlage_aktivt:
+    st.markdown(
+        '<div class="gold-master-badge">👑 GULDLÄGE UPPLÅST &bull; 50+ RÄTT I RAD</div>',
+        unsafe_allow_html=True,
+    )
 st.title(TITLAR[st.session_state.aktuell_kategori])
 
 if u is None:
@@ -492,7 +802,6 @@ if u is None:
     st.stop()
 
 col_vanster, col_hoger = st.columns([1.2, 1], gap="large")
-
 with col_vanster:
     if u.graf_f is not None:
         fig = rita_plotly_graf(
@@ -504,10 +813,8 @@ with col_vanster:
             trace_alla_x=u.trace_alla_x,
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, theme=None)
-
     if u.plotly_fig is not None:
         st.plotly_chart(u.plotly_fig, use_container_width=True, config={"displayModeBar": False}, theme=None)
-
     if u.info_text:
         st.markdown(
             f"<div style='text-align: center; font-size: 20px; color: gray; margin-top: 50px;'>{u.info_text}</div>",
@@ -515,16 +822,13 @@ with col_vanster:
         )
     if u.latex_text:
         st.latex(u.latex_text)
-
     if u.info_box_text and u.info_box_style:
         visa_infobox(u.info_box_text, u.info_box_style)
-
     if u.info_text_italic:
         st.markdown(
             f"<div style='font-size: 20px; font-style: italic; color: gray;'>{u.info_text_italic}</div>",
             unsafe_allow_html=True,
         )
-
     if u.html_table:
         st.write("")
         st.markdown(u.html_table, unsafe_allow_html=True)
@@ -536,7 +840,6 @@ with col_hoger:
             f"<p style='font-size: 14px; font-style: italic; color: #666; margin-bottom: 5px;'>{u.undertext.replace(chr(10), '<br>')}</p>",
             unsafe_allow_html=True,
         )
-
     q_color = "#0056b3"
     if u.visnings_kategori == "Förändringsfaktor":
         q_color = "#28a745"
@@ -546,7 +849,6 @@ with col_hoger:
         q_color = "#8B008B"
     elif u.visnings_kategori == "Problemlösning":
         q_color = "#d35400"
-
     if u.visnings_kategori == "Ekvationer":
         st.markdown(
             "<div style='font-size: 32px; font-weight: bold; color: transparent; margin-bottom: 25px;'>&nbsp;</div>",
@@ -563,7 +865,12 @@ with col_hoger:
     status = st.session_state.get("svar_status", None)
 
     if rattat and status == "ratt":
-        if streak > 0 and streak % 25 == 0:
+        if streak > 0 and streak % 50 == 0:
+            st.success(f"🏆 LEGENDARISKT! {streak} rätt i rad! Du har låst upp Guldläget!")
+            if st.session_state.get("senast_firad_uid") != uid:
+                visa_guld_gala(streak)
+                st.session_state.senast_firad_uid = uid
+        elif streak > 0 and streak % 25 == 0:
             st.success(f"🎆 Fantastiskt! {streak} rätt i rad! Vilken bragd!")
             if st.session_state.get("senast_firad_uid") != uid:
                 visa_fyrverkeri()
@@ -575,7 +882,6 @@ with col_hoger:
                 st.session_state.senast_firad_uid = uid
         else:
             st.success("✅ Helt rätt! Snyggt jobbat.")
-
         if u.losningsforslag:
             visa_infobox(f"💡 Förklaring: {u.losningsforslag}", "blue")
         st.write("")
@@ -606,7 +912,6 @@ with col_hoger:
                     label_visibility="collapsed",
                     key=f"input_single_{uid}",
                 )
-
             st.write("")
             st.form_submit_button("Rätta svar", use_container_width=True, on_click=hantera_svar)
 
@@ -624,16 +929,13 @@ with col_hoger:
                     ratt_txt = str(u.ratt_svar).replace("**", "^").replace("*", " · ")
                 else:
                     ratt_txt = str(u.ratt_svar)
-
                 if u.suffix:
                     ratt_txt += f"\xa0{u.suffix}"
                 if u.svarstyp == "procent" and u.suffix != "%":
                     ratt_txt += "\xa0%"
-
-                st.error(f"❌ Tyvärr fel. Rätt svar var:\n\n {ratt_txt}")
+                st.error(f"❌ Tyvärr fel. Rätt svar var:\n\n{ratt_txt}")
                 if u.losningsforslag:
                     visa_infobox(f"💡 Lösningstips: {u.losningsforslag}", "blue")
-
             elif status == "format":
                 if u.svarstyp in ["float", "procent"]:
                     st.warning("⚠️ Svaret är i fel format (skriv bara siffror/decimaltal, t.ex. 1,25).")
@@ -654,7 +956,6 @@ with col_hoger:
                     st.warning("Vänligen välj ett alternativ i listan.")
                 else:
                     st.warning("Vänligen fyll i ett svar innan du rättar.")
-
             st.write("")
             if st.button("Hoppa över / Nästa uppgift", use_container_width=True, key=f"skip_{uid}"):
                 generera_ny_uppgift()
