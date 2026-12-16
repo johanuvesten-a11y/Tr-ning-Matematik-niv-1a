@@ -951,7 +951,7 @@ with col_hoger:
             if st.session_state.get("senast_firad_uid") != uid:
                 visa_guld_gala(streak)
                 st.session_state.senast_firad_uid = uid
-        elif streak > 0 and streak % 1 == 0:
+        elif streak > 0 and streak % 25 == 0:
             st.success(f"🎆 Fantastiskt! {streak} rätt i rad! Vilken bragd!")
             if st.session_state.get("senast_firad_uid") != uid:
                 visa_fyrverkeri()
