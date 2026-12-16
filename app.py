@@ -715,6 +715,48 @@ def visa_guld_gala(streak_tal=50):
     html_kod = html_kod.replace("__UID__", unikt_id).replace("__STREAK__", str(streak_tal))
     components.html(html_kod, height=0)
 
+def fokusera_inmatning(uid, fokus_nasta=False):
+    unikt_id = f"{uid}_{time.time()}"
+    components.html(
+        f"""
+        <!-- {unikt_id} -->
+        <script>
+        (function() {{
+            let doc;
+            try {{
+                doc = window.parent.document;
+            }} catch (e) {{
+                doc = document;
+            }}
+            const fokusNasta = {"true" if fokus_nasta else "false"};
+            let forsok = 0;
+            function sattFokus() {{
+                if (fokusNasta) {{
+                    const knapp = doc.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]');
+                    if (knapp) {{
+                        knapp.focus();
+                        return;
+                    }}
+                }} else {{
+                    const falt = doc.querySelector('[data-testid="stForm"] input[type="text"]');
+                    if (falt) {{
+                        falt.focus();
+                        const len = falt.value.length;
+                        falt.setSelectionRange(len, len);
+                        return;
+                    }}
+                }}
+                if (forsok < 15) {{
+                    forsok++;
+                    setTimeout(sattFokus, 40);
+                }}
+            }}
+            setTimeout(sattFokus, 30);
+        }})();
+        </script>
+        """,
+        height=0,
+    )
 
 def generera_ny_uppgift():
     st.session_state.rattat = False
