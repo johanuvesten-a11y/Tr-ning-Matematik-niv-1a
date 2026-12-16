@@ -353,7 +353,7 @@ def visa_fyrverkeri():
             function animate(now) {{
                 const elapsed = now - startTime;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                if (elapsed < 4000 && now - lastLaunch > 180) {{
+                if (elapsed < 8000 && now - lastLaunch > 180) {{
                     spawnRocket();
                     if (Math.random() < 0.4) spawnRocket();
                     lastLaunch = now;
@@ -400,14 +400,14 @@ def visa_fyrverkeri():
                     ctx.shadowBlur = 6;
                     ctx.beginPath();
                     ctx.moveTo(p.px, p.py);
-                    ctx.lineTo(p.x, p.y);
+                    p.lineTo(p.x, p.y);
                     ctx.strokeStyle = p.color;
                     ctx.lineWidth = p.size;
                     ctx.lineCap = "round";
                     ctx.stroke();
                     ctx.restore();
                 }}
-                if (elapsed < 7500 && (elapsed < 4000 || rockets.length > 0 || particles.length > 0)) {{
+                if (elapsed < 15000 && (elapsed < 8000 || rockets.length > 0 || particles.length > 0)) {{
                     win.requestAnimationFrame(animate);
                 }} else {{
                     win.removeEventListener("resize", resize);
@@ -420,7 +420,6 @@ def visa_fyrverkeri():
         """,
         height=0,
     )
-
 
 def visa_guld_gala(streak_tal=50):
     unikt_id = str(time.time())
