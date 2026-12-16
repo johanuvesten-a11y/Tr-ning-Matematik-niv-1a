@@ -1135,18 +1135,83 @@ def skapa_procent_vs_enheter_uppgift(niva=1):
                     ),
                 )
         elif typ == 'valbarometern':
-            start = random.choice([4.0, 5.0, 8.0])
-            okning = random.choice([1.0, 2.0])
-            nytt = round(start + okning, 1)
-            relativ = round((okning / start) * 100, 1)
+            start = random.choice([4.0, 5.0, 8.0, 10.0])
+            diff = random.choice([1.0, 2.0])
+            riktning = random.choice(['ökar', 'minskar'])
+            nytt = round(start + diff, 1) if riktning == 'ökar' else round(start - diff, 1)
+            relativ = round((diff / start) * 100, 1)
+
+            utfall = random.choice([
+                'bara_partiledaren',
+                'bara_motstandaren',
+                'bada_ratt',
+                'bada_fel',
+            ])
+            partiledare_ratt = utfall in ('bara_partiledaren', 'bada_ratt')
+            motstandare_ratt = utfall in ('bara_motstandaren', 'bada_ratt')
+
+            if riktning == 'ökar':
+                inledning = (
+                    f"Ett politiskt parti ökar sitt väljarstöd från {_fmt(start)}\xa0% till {_fmt(nytt)}\xa0% i en ny mätning."
+                )
+                pl_citat = (
+                    f"Fantastiskt! Vårt stöd har ökat med {_fmt(relativ)}\xa0%!"
+                    if partiledare_ratt
+                    else f"Fantastiskt! Vårt stöd har ökat med {_enheter_str(relativ)}!"
+                )
+                ms_citat = (
+                    f"Ta det lugnt, ni har faktiskt bara ökat med {_enheter_str(diff)}."
+                    if motstandare_ratt
+                    else f"Vilken överdrift, ni har ju bara ökat med {_fmt(diff)}\xa0%."
+                )
+                riktning_subst = "ökning"
+            else:
+                inledning = (
+                    f"Ett politiskt parti tappar väljarstöd och går från {_fmt(start)}\xa0% till {_fmt(nytt)}\xa0% i en ny mätning."
+                )
+                pl_citat = (
+                    f"Det är ingen kris, vi har faktiskt bara tappat {_enheter_str(diff)}."
+                    if partiledare_ratt
+                    else f"Det är ingen kris, vi har ju bara tappat {_fmt(diff)}\xa0%."
+                )
+                ms_citat = (
+                    f"Ingen kris? Ert stöd har faktiskt minskat med {_fmt(relativ)}\xa0%!"
+                    if motstandare_ratt
+                    else f"Ingen kris? Ni har ju rasat med {_enheter_str(relativ)}!"
+                )
+                riktning_subst = "minskning"
+
             info = (
-                f"Ett politiskt parti ökar sitt väljarstöd från {_fmt(start)}\xa0% till {_fmt(nytt)}\xa0% i en ny mätning.<br><br>"
-                f"Partiledaren jublar i en intervju och säger: <i>'Fantastiskt! Vårt stöd har ökat med {_fmt(relativ)}\xa0%!'</i><br><br>"
-                f"En politisk motståndare twittrar: <i>'Vilken överdrift, ni har ju bara ökat med {_fmt(okning)}\xa0%.'</i>"
+                f"{inledning}<br><br>"
+                f"Partiledaren säger i en intervju: <i>'{pl_citat}'</i><br><br>"
+                f"En politisk motståndare kommenterar i ett inlägg: <i>'{ms_citat}'</i>"
             )
-            ratt = "Bara partiledaren (motståndaren blandar ihop % och procentenheter)"
-            alts = [ratt, "Bara den politiska motståndaren", "Båda har rätt", "Båda har fel"]
-            random.shuffle(alts)
+
+            ratt_map = {
+                'bara_partiledaren': "Bara partiledaren",
+                'bara_motstandaren': "Bara den politiska motståndaren",
+                'bada_ratt': "Båda har rätt",
+                'bada_fel': "Båda har fel",
+            }
+            ratt = ratt_map[utfall]
+            alts = [
+                "Bara partiledaren",
+                "Bara den politiska motståndaren",
+                "Båda har rätt",
+                "Båda har fel",
+            ]
+
+            bas_forklaring = (
+                f"Förändringen är {_enheter_str(diff)} (skillnaden mellan {_fmt(start)}\xa0% och {_fmt(nytt)}\xa0%), "
+                f"vilket motsvarar en relativ {riktning_subst} på {_fmt(diff)} / {_fmt(start)} = {_fmt(diff / start)}, alltså {_fmt(relativ)}\xa0%."
+            )
+            utfall_forklaring = {
+                'bara_partiledaren': "Bara partiledaren använder rätt enhet; motståndaren blandar ihop procent och procentenheter.",
+                'bara_motstandaren': "Bara motståndaren använder rätt enhet; partiledaren blandar ihop procent och procentenheter.",
+                'bada_ratt': "Båda har rätt – de beskriver samma förändring, men den ene i procent och den andre i procentenheter.",
+                'bada_fel': "Båda har fel eftersom båda blandar ihop procent och procentenheter.",
+            }[utfall]
+
             return Uppgift(
                 info_box_text=info,
                 info_box_style="blue",
@@ -1155,10 +1220,7 @@ def skapa_procent_vs_enheter_uppgift(niva=1):
                 alternativ=alts,
                 input_typ="radio",
                 svarstyp="string",
-                losningsforslag=(
-                    f"Den relativa ökningen är {_fmt(okning)} / {_fmt(start)} = {_fmt(okning / start)}, alltså {_fmt(relativ)}\xa0%. "
-                    f"Skillnaden {_fmt(okning)} är {_enheter_str(okning)}, inte procent."
-                ),
+                losningsforslag=f"{bas_forklaring} {utfall_forklaring}",
             )
         elif typ == 'batteriladdning':
             start = random.choice([10, 20, 25, 40])
