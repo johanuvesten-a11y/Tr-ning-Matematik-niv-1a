@@ -216,7 +216,7 @@ def visa_langsam_ballongslapp(antal=25):
     ballonger_html = []
     for _ in range(antal):
         x = random.uniform(2, 95)
-        tid = random.uniform(5.5, 8.5)   # ~Halva farten (sekunder). Höj för ännu långsammare.
+        tid = random.uniform(5.5, 8.5)
         delay = random.uniform(0, 1.8)
         storlek = random.randint(36, 54)
         farg = random.choice(farger)
@@ -627,7 +627,6 @@ def visa_guld_gala(streak_tal=50):
             const elapsed = now - startTime;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Svepande galastrålkastare från båda nedre hörnen
             const diag = Math.hypot(canvas.width, canvas.height) * 1.15;
             const leftAngle = -0.82 + Math.sin(elapsed * 0.0014) * 0.36;
             const rightAngle = -Math.PI + 0.82 - Math.sin(elapsed * 0.0014 + 0.8) * 0.36;
@@ -646,7 +645,6 @@ def visa_guld_gala(streak_tal=50):
                 spawnGoldSymbol(false);
             }
 
-            // Guldregn med stjärnor och mattesymboler
             for (let i = goldRain.length - 1; i >= 0; i--) {
                 const g = goldRain[i];
                 g.y += g.vy;
@@ -670,7 +668,6 @@ def visa_guld_gala(streak_tal=50):
                 ctx.restore();
             }
 
-            // Konfettikanoner
             for (let i = confetti.length - 1; i >= 0; i--) {
                 const c = confetti[i];
                 c.x += c.vx;
@@ -715,6 +712,7 @@ def visa_guld_gala(streak_tal=50):
     html_kod = html_kod.replace("__UID__", unikt_id).replace("__STREAK__", str(streak_tal))
     components.html(html_kod, height=0)
 
+
 def fokusera_inmatning(uid, fokus_nasta=False):
     unikt_id = f"{uid}_{time.time()}"
     components.html(
@@ -722,10 +720,12 @@ def fokusera_inmatning(uid, fokus_nasta=False):
         <!-- {unikt_id} -->
         <script>
         (function() {{
-            let doc;
+            let win, doc;
             try {{
+                win = window.parent;
                 doc = window.parent.document;
             }} catch (e) {{
+                win = window;
                 doc = document;
             }}
             const fokusNasta = {"true" if fokus_nasta else "false"};
@@ -734,29 +734,34 @@ def fokusera_inmatning(uid, fokus_nasta=False):
                 if (fokusNasta) {{
                     const knapp = doc.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]');
                     if (knapp) {{
-                        knapp.focus();
-                        return;
+                        try {{ win.focus(); }} catch (e) {{}}
+                        knapp.focus({{ preventScroll: true }});
+                        if (doc.activeElement === knapp) return;
                     }}
                 }} else {{
-                    const falt = doc.querySelector('[data-testid="stForm"] input[type="text"]');
+                    const falt = doc.querySelector('[data-testid="stForm"] [data-testid="stTextInput"] input, [data-testid="stForm"] input[type="text"]');
                     if (falt) {{
-                        falt.focus();
-                        const len = falt.value.length;
-                        falt.setSelectionRange(len, len);
-                        return;
+                        try {{ win.focus(); }} catch (e) {{}}
+                        falt.focus({{ preventScroll: true }});
+                        try {{
+                            const len = falt.value.length;
+                            falt.setSelectionRange(len, len);
+                        }} catch (e) {{}}
+                        if (doc.activeElement === falt) return;
                     }}
                 }}
-                if (forsok < 15) {{
+                if (forsok < 20) {{
                     forsok++;
-                    setTimeout(sattFokus, 40);
+                    setTimeout(sattFokus, 60);
                 }}
             }}
-            setTimeout(sattFokus, 30);
+            setTimeout(sattFokus, 80);
         }})();
         </script>
         """,
         height=0,
     )
+
 
 def generera_ny_uppgift():
     st.session_state.rattat = False
@@ -1002,3 +1007,8 @@ with col_hoger:
             if st.button("Hoppa över / Nästa uppgift", use_container_width=True, key=f"skip_{uid}"):
                 generera_ny_uppgift()
                 st.rerun()
+
+    if rattat and status == "ratt":
+        fokusera_inmatning(uid, fokus_nasta=True)
+    elif u.input_typ in ["text", "flera_text"]:
+        fokusera_inmatning(uid, fokus_nasta=False)
