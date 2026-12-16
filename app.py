@@ -273,92 +273,124 @@ def visa_langsam_ballongslapp(antal=25):
 
 
 def visa_fyrverkeri():
-    unikt_id = time.time()
-    components.html(
-        f"""
-        <!-- {unikt_id} -->
-        <script>
-        (function() {{
-            let win, doc;
-            try {{
-                win = window.parent;
-                doc = window.parent.document;
-            }} catch (e) {{
-                win = window;
-                doc = document;
-            }}
-            const old = doc.getElementById("st-fireworks-canvas");
-            if (old) old.remove();
-            const canvas = doc.createElement("canvas");
-            canvas.id = "st-fireworks-canvas";
-            canvas.style.position = "fixed";
-            canvas.style.top = "0";
-            canvas.style.left = "0";
-            canvas.style.width = "100vw";
-            canvas.style.height = "100vh";
-            canvas.style.pointerEvents = "none";
-            canvas.style.zIndex = "999999";
-            doc.body.appendChild(canvas);
-            const ctx = canvas.getContext("2d");
-            const resize = () => {{
-                canvas.width = win.innerWidth;
-                canvas.height = win.innerHeight;
-            }};
-            resize();
-            win.addEventListener("resize", resize);
-            const colors = [
-                "#ff1744", "#ffab00", "#00b0ff", "#d500f9",
-                "#00c853", "#ff6d00", "#ff4081", "#651fff"
-            ];
-            const rockets = [];
-            const particles = [];
-            function spawnRocket() {{
-                const x = canvas.width * (0.10 + Math.random() * 0.80);
-                const targetY = canvas.height * (0.12 + Math.random() * 0.42);
-                const color = colors[Math.floor(Math.random() * colors.length)];
-                rockets.push({{
+    unikt_id = str(time.time())
+    html_kod = """
+    <!-- __UID__ -->
+    <script>
+    (function() {
+        let win, doc;
+        try {
+            win = window.parent;
+            doc = window.parent.document;
+        } catch (e) {
+            win = window;
+            doc = document;
+        }
+
+        const old = doc.getElementById("st-fireworks-canvas");
+        if (old) old.remove();
+
+        const canvas = doc.createElement("canvas");
+        canvas.id = "st-fireworks-canvas";
+        canvas.style.position = "fixed";
+        canvas.style.top = "0";
+        canvas.style.left = "0";
+        canvas.style.width = "100vw";
+        canvas.style.height = "100vh";
+        canvas.style.pointerEvents = "none";
+        canvas.style.zIndex = "999999";
+        doc.body.appendChild(canvas);
+
+        const ctx = canvas.getContext("2d");
+        let rafId = null;
+        let cleaned = false;
+
+        const resize = () => {
+            canvas.width = win.innerWidth;
+            canvas.height = win.innerHeight;
+        };
+        resize();
+        win.addEventListener("resize", resize);
+
+        function cleanup() {
+            if (cleaned) return;
+            cleaned = true;
+            if (rafId !== null) {
+                try { win.cancelAnimationFrame(rafId); } catch (e) {}
+            }
+            try { win.removeEventListener("resize", resize); } catch (e) {}
+            try { canvas.remove(); } catch (e) {}
+        }
+
+        // Ta bort duken direkt om eleven klickar "Nästa uppgift" eller byter kategori
+        window.addEventListener("pagehide", cleanup);
+        window.addEventListener("unload", cleanup);
+
+        const colors = [
+            "#ff1744", "#ffab00", "#00b0ff", "#d500f9",
+            "#00c853", "#ff6d00", "#ff4081", "#651fff"
+        ];
+        const rockets = [];
+        const particles = [];
+
+        function spawnRocket() {
+            const x = canvas.width * (0.10 + Math.random() * 0.80);
+            const targetY = canvas.height * (0.12 + Math.random() * 0.42);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            rockets.push({
+                x: x,
+                y: canvas.height,
+                px: x,
+                py: canvas.height,
+                vx: (Math.random() - 0.5) * 2.5,
+                vy: -(12 + Math.random() * 5),
+                targetY: targetY,
+                color: color
+            });
+        }
+
+        function explode(x, y, mainColor) {
+            const count = 80 + Math.floor(Math.random() * 35);
+            const secondColor = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.8 + Math.random() * 8.2;
+                particles.push({
                     x: x,
-                    y: canvas.height,
+                    y: y,
                     px: x,
-                    py: canvas.height,
-                    vx: (Math.random() - 0.5) * 2.5,
-                    vy: -(12 + Math.random() * 5),
-                    targetY: targetY,
-                    color: color
-                }});
-            }}
-            function explode(x, y, mainColor) {{
-                const count = 80 + Math.floor(Math.random() * 35);
-                const secondColor = colors[Math.floor(Math.random() * colors.length)];
-                for (let i = 0; i < count; i++) {{
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = 1.8 + Math.random() * 8.2;
-                    particles.push({{
-                        x: x,
-                        y: y,
-                        px: x,
-                        py: y,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        alpha: 1,
-                        decay: 0.011 + Math.random() * 0.014,
-                        color: Math.random() < 0.7 ? mainColor : secondColor,
-                        size: 2.5 + Math.random() * 3.0
-                    }});
-                }}
-            }}
-            for (let i = 0; i < 4; i++) spawnRocket();
-            const startTime = win.performance.now();
-            let lastLaunch = startTime;
-            function animate(now) {{
+                    py: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: 0.011 + Math.random() * 0.014,
+                    color: Math.random() < 0.7 ? mainColor : secondColor,
+                    size: 2.5 + Math.random() * 3.0
+                });
+            }
+        }
+
+        for (let i = 0; i < 4; i++) spawnRocket();
+        const startTime = win.performance.now();
+        let lastLaunch = startTime;
+
+        function animate(now) {
+            if (cleaned || (window.frameElement && !window.frameElement.isConnected)) {
+                cleanup();
+                return;
+            }
+            try {
                 const elapsed = now - startTime;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                if (elapsed < 8000 && now - lastLaunch > 180) {{
+
+                // Skjut nya raketer under 8 sekunder
+                if (elapsed < 8000 && now - lastLaunch > 180) {
                     spawnRocket();
                     if (Math.random() < 0.4) spawnRocket();
                     lastLaunch = now;
-                }}
-                for (let i = rockets.length - 1; i >= 0; i--) {{
+                }
+
+                for (let i = rockets.length - 1; i >= 0; i--) {
                     const r = rockets[i];
                     r.px = r.x;
                     r.py = r.y;
@@ -376,12 +408,13 @@ def visa_fyrverkeri():
                     ctx.lineCap = "round";
                     ctx.stroke();
                     ctx.restore();
-                    if (r.y <= r.targetY || r.vy >= 0) {{
+                    if (r.y <= r.targetY || r.vy >= 0) {
                         explode(r.x, r.y, r.color);
                         rockets.splice(i, 1);
-                    }}
-                }}
-                for (let i = particles.length - 1; i >= 0; i--) {{
+                    }
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
                     const p = particles[i];
                     p.px = p.x;
                     p.py = p.y;
@@ -390,37 +423,39 @@ def visa_fyrverkeri():
                     p.vx *= 0.97;
                     p.vy = p.vy * 0.97 + 0.075;
                     p.alpha -= p.decay;
-                    if (p.alpha <= 0) {{
+                    if (p.alpha <= 0) {
                         particles.splice(i, 1);
                         continue;
-                    }}
+                    }
                     ctx.save();
                     ctx.globalAlpha = p.alpha;
                     ctx.shadowColor = p.color;
                     ctx.shadowBlur = 6;
                     ctx.beginPath();
                     ctx.moveTo(p.px, p.py);
-                    p.lineTo(p.x, p.y);
+                    ctx.lineTo(p.x, p.y);
                     ctx.strokeStyle = p.color;
                     ctx.lineWidth = p.size;
                     ctx.lineCap = "round";
                     ctx.stroke();
                     ctx.restore();
-                }}
-                if (elapsed < 15000 && (elapsed < 8000 || rockets.length > 0 || particles.length > 0)) {{
-                    win.requestAnimationFrame(animate);
-                }} else {{
-                    win.removeEventListener("resize", resize);
-                    canvas.remove();
-                }}
-            }}
-            win.requestAnimationFrame(animate);
-        }})();
-        </script>
-        """,
-        height=0,
-    )
+                }
 
+                if (elapsed < 15000 && (elapsed < 8000 || rockets.length > 0 || particles.length > 0)) {
+                    rafId = win.requestAnimationFrame(animate);
+                } else {
+                    cleanup();
+                }
+            } catch (err) {
+                cleanup();
+            }
+        }
+
+        rafId = win.requestAnimationFrame(animate);
+    })();
+    </script>
+    """
+    components.html(html_kod.replace("__UID__", unikt_id), height=0)
 def visa_guld_gala(streak_tal=50):
     unikt_id = str(time.time())
     html_kod = """
